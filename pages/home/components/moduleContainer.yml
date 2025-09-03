@@ -1,0 +1,4001 @@
+id: moduleContainer
+parentSlotId: '2'
+definitionId: customReactApp
+styles:
+  xl:
+    gridItem:
+      x: 0
+      y: 0
+      w: 24
+      h: 40
+properties:
+  name: moduleContainer
+  heightMode: auto
+  margin: false
+  fileSystem:
+    app/app.tsx: >
+      'use client';
+
+
+      import { useState } from 'react';
+
+      import { Tabs, TabsContent, TabsList, TabsTrigger } from
+      '@/components/ui/tabs';
+
+      import { Card, CardHeader, CardTitle, CardContent } from
+      '@/components/ui/card';
+
+      import { Badge } from '@/components/ui/badge';
+
+      import { Toaster } from '@/components/ui/toaster';
+
+      import { ScanTab } from '@/components/ScanTab';
+
+      import { MyDocumentsTab } from '@/components/MyDocumentsTab';
+
+      import { SettingsTab } from '@/components/SettingsTab';
+
+      import { AboutTab } from '@/components/AboutTab';
+
+      import { Camera, FileText, Settings, Info } from 'lucide-react';
+
+
+      function App() {
+        const [activeTab, setActiveTab] = useState('scan');
+
+        return (
+          <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+            {/* Header */}
+            <div className="bg-white shadow-sm border-b">
+              <div className="px-4 py-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center">
+                      <FileText className="w-6 h-6 text-white" />
+                    </div>
+                    <div>
+                      <h1 className="text-xl font-bold text-gray-900">Scan AnyDoc Pro</h1>
+                      <p className="text-sm text-gray-500">Professional Document Scanner</p>
+                    </div>
+                  </div>
+                  <Badge variant="secondary" className="bg-gradient-to-r from-amber-100 to-orange-100 text-amber-800">
+                    Premium
+                  </Badge>
+                </div>
+              </div>
+            </div>
+
+            {/* Main Content */}
+            <div className="p-4">
+              <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+                <TabsList className="grid w-full grid-cols-4 bg-white shadow-sm">
+                  <TabsTrigger value="scan" className="flex-col gap-1 py-3">
+                    <Camera className="w-4 h-4" />
+                    <span className="text-xs">Scan</span>
+                  </TabsTrigger>
+                  <TabsTrigger value="documents" className="flex-col gap-1 py-3">
+                    <FileText className="w-4 h-4" />
+                    <span className="text-xs">Documents</span>
+                  </TabsTrigger>
+                  <TabsTrigger value="settings" className="flex-col gap-1 py-3">
+                    <Settings className="w-4 h-4" />
+                    <span className="text-xs">Settings</span>
+                  </TabsTrigger>
+                  <TabsTrigger value="about" className="flex-col gap-1 py-3">
+                    <Info className="w-4 h-4" />
+                    <span className="text-xs">About</span>
+                  </TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="scan" className="mt-4">
+                  <ScanTab />
+                </TabsContent>
+
+                <TabsContent value="documents" className="mt-4">
+                  <MyDocumentsTab />
+                </TabsContent>
+
+                <TabsContent value="settings" className="mt-4">
+                  <SettingsTab />
+                </TabsContent>
+
+                <TabsContent value="about" className="mt-4">
+                  <AboutTab />
+                </TabsContent>
+              </Tabs>
+            </div>
+
+            <Toaster />
+          </div>
+        );
+      }
+
+
+      export default App;
+    components/ui/button.tsx: |+
+      import * as React from "react"
+      import { Slot } from "@radix-ui/react-slot"
+      import { cva, type VariantProps } from "class-variance-authority"
+
+      import { cn } from "@/lib/utils"
+
+      const buttonVariants = cva(
+        "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+        {
+          variants: {
+            variant: {
+              default:
+                "bg-primary text-primary-foreground shadow hover:bg-primary/90",
+              destructive:
+                "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
+              outline:
+                "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground",
+              secondary:
+                "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
+              ghost: "hover:bg-accent hover:text-accent-foreground",
+              link: "text-primary underline-offset-4 hover:underline",
+            },
+            size: {
+              default: "h-9 px-4 py-2",
+              sm: "h-8 rounded-md px-3 text-xs",
+              lg: "h-10 rounded-md px-8",
+              icon: "h-9 w-9",
+            },
+          },
+          defaultVariants: {
+            variant: "default",
+            size: "default",
+          },
+        }
+      )
+
+      export interface ButtonProps
+        extends React.ButtonHTMLAttributes<HTMLButtonElement>,
+          VariantProps<typeof buttonVariants> {
+        asChild?: boolean
+      }
+
+      const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
+        ({ className, variant, size, asChild = false, ...props }, ref) => {
+          const Comp = asChild ? Slot : "button"
+          return (
+            <Comp
+              className={cn(buttonVariants({ variant, size, className }))}
+              ref={ref}
+              {...props}
+            />
+          )
+        }
+      )
+      Button.displayName = "Button"
+
+      export { Button, buttonVariants }
+
+
+    components/ui/card.tsx: >+
+      import * as React from "react"
+
+
+      import { cn } from "@/lib/utils"
+
+
+      const Card = React.forwardRef<
+        HTMLDivElement,
+        React.HTMLAttributes<HTMLDivElement>
+      >(({ className, ...props }, ref) => (
+        <div
+          ref={ref}
+          className={cn(
+            "rounded-lg border bg-card text-card-foreground shadow-sm",
+            className,
+          )}
+          {...props}
+        />
+      ))
+
+      Card.displayName = "Card"
+
+
+      const CardHeader = React.forwardRef<
+        HTMLDivElement,
+        React.HTMLAttributes<HTMLDivElement>
+      >(({ className, ...props }, ref) => (
+        <div
+          ref={ref}
+          className={cn("flex flex-col space-y-1.5 p-6", className)}
+          {...props}
+        />
+      ))
+
+      CardHeader.displayName = "CardHeader"
+
+
+      const CardTitle = React.forwardRef<
+        HTMLParagraphElement,
+        React.HTMLAttributes<HTMLHeadingElement>
+      >(({ className, ...props }, ref) => (
+        <h3
+          ref={ref}
+          className={cn(
+            "text-2xl font-semibold leading-none tracking-tight",
+            className,
+          )}
+          {...props}
+        />
+      ))
+
+      CardTitle.displayName = "CardTitle"
+
+
+      const CardDescription = React.forwardRef<
+        HTMLParagraphElement,
+        React.HTMLAttributes<HTMLParagraphElement>
+      >(({ className, ...props }, ref) => (
+        <p
+          ref={ref}
+          className={cn("text-sm text-muted-foreground", className)}
+          {...props}
+        />
+      ))
+
+      CardDescription.displayName = "CardDescription"
+
+
+      const CardContent = React.forwardRef<
+        HTMLDivElement,
+        React.HTMLAttributes<HTMLDivElement>
+      >(({ className, ...props }, ref) => (
+        <div ref={ref} className={cn("p-6 pt-0", className)} {...props} />
+      ))
+
+      CardContent.displayName = "CardContent"
+
+
+      const CardFooter = React.forwardRef<
+        HTMLDivElement,
+        React.HTMLAttributes<HTMLDivElement>
+      >(({ className, ...props }, ref) => (
+        <div
+          ref={ref}
+          className={cn("flex items-center p-6 pt-0", className)}
+          {...props}
+        />
+      ))
+
+      CardFooter.displayName = "CardFooter"
+
+
+      export { Card, CardHeader, CardFooter, CardTitle, CardDescription,
+      CardContent }
+
+    lib/utils.ts: |
+      import { clsx, type ClassValue } from 'clsx';
+      import { twMerge } from 'tailwind-merge';
+
+      export function cn(...inputs: ClassValue[]) {
+        return twMerge(clsx(inputs));
+      }
+    package.json: |
+      {
+        "name": "uib-module",
+        "packageManager": "bun",
+        "private": true,
+        "version": "0.0.0",
+        "type": "module",
+        "scripts": {
+          "lint": "eslint ."
+        },
+        "dependencies": {
+          "@radix-ui/react-alert-dialog": "^1.1.15",
+          "@radix-ui/react-avatar": "^1.1.10",
+          "@radix-ui/react-dialog": "^1.1.15",
+          "@radix-ui/react-dropdown-menu": "^2.1.16",
+          "@radix-ui/react-icons": "1.3.0",
+          "@radix-ui/react-select": "^2.2.6",
+          "@radix-ui/react-separator": "^1.1.7",
+          "@radix-ui/react-slider": "^1.3.6",
+          "@radix-ui/react-slot": "^1.2.3",
+          "@radix-ui/react-switch": "^1.2.6",
+          "@radix-ui/react-tabs": "^1.1.13",
+          "@radix-ui/react-toast": "^1.2.15",
+          "@uibakery/data": "0.0.7",
+          "canvas-confetti": "1.9.3",
+          "class-variance-authority": "0.7.0",
+          "clsx": "2.1.1",
+          "lucide-react": "0.446.0",
+          "react": "18.3.1",
+          "react-camera-pro": "^1.4.0",
+          "react-day-picker": "^9.7.0",
+          "react-dom": "18.3.1",
+          "react-icons": "~5.5.0",
+          "react-signature-canvas": "^1.0.6",
+          "jspdf": "^2.5.1",
+          "html2canvas": "^1.4.1",
+          "tailwind-merge": "2.5.2"
+        },
+        "devDependencies": {
+          "@eslint/js": "9.11.1",
+          "@types/node": "22.7.3",
+          "@types/react": "18.3.9",
+          "@types/react-dom": "18.3.0",
+          "@types/react-signature-canvas": "^1.0.5",
+          "autoprefixer": "10.4.20",
+          "eslint": "9.11.1",
+          "eslint-plugin-react-hooks": "5.1.0-rc.0",
+          "eslint-plugin-react-refresh": "0.4.12",
+          "globals": "15.9.0",
+          "postcss": "8.4.47",
+          "tailwindcss": "3.4.13",
+          "typescript": "5.5.3",
+          "typescript-eslint": "8.7.0"
+        }
+      }
+    task.md: |
+      # Scan AnyDoc Pro - Mobile Document Scanner App
+
+      ## Sub-tasks:
+      [x] Create database schema for documents and user settings
+      [x] Set up professional landing page and navigation with 4 tabs
+      [x] Build document scanning interface with camera integration
+      [x] Create document editing tools (resize, color, brightness, contrast)
+      [ ] Add signature functionality
+      [ ] Implement document storage and management (My Documents)
+      [ ] Add export functionality (PDF, DOCX, XLSX, TXT, JPG, PNG)
+      [ ] Create sharing capabilities (email, social media, cloud storage)
+      [ ] Build Settings page with preferences
+      [ ] Create About page with terms and conditions
+      [ ] Add mobile ads integration and premium features
+      [ ] Polish UI/UX for professional mobile experience
+    components/ui/input.tsx: >+
+      import * as React from "react"
+
+
+      import { cn } from "@/lib/utils"
+
+
+      const Input = React.forwardRef<HTMLInputElement,
+      React.ComponentProps<"input">>(
+        ({ className, type, ...props }, ref) => {
+          return (
+            <input
+              type={type}
+              className={cn(
+                "flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
+                className
+              )}
+              ref={ref}
+              {...props}
+            />
+          )
+        }
+      )
+
+      Input.displayName = "Input"
+
+
+      export { Input }
+
+    components/ui/textarea.tsx: |+
+      import * as React from "react"
+
+      import { cn } from "@/lib/utils"
+
+      const Textarea = React.forwardRef<
+        HTMLTextAreaElement,
+        React.ComponentProps<"textarea">
+      >(({ className, ...props }, ref) => {
+        return (
+          <textarea
+            className={cn(
+              "flex min-h-[60px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
+              className
+            )}
+            ref={ref}
+            {...props}
+          />
+        )
+      })
+      Textarea.displayName = "Textarea"
+
+      export { Textarea }
+
+    components/ui/select.tsx: >+
+      import * as React from "react"
+
+      import * as SelectPrimitive from "@radix-ui/react-select"
+
+      import { cn } from "@/lib/utils"
+
+      import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from
+      "@radix-ui/react-icons"
+
+
+      const Select = SelectPrimitive.Root
+
+
+      const SelectGroup = SelectPrimitive.Group
+
+
+      const SelectValue = SelectPrimitive.Value
+
+
+      const SelectTrigger = React.forwardRef<
+        React.ElementRef<typeof SelectPrimitive.Trigger>,
+        React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger>
+      >(({ className, children, ...props }, ref) => (
+        <SelectPrimitive.Trigger
+          ref={ref}
+          className={cn(
+            "flex h-9 w-full items-center justify-between whitespace-nowrap rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm ring-offset-background data-[placeholder]:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1",
+            className
+          )}
+          {...props}
+        >
+          {children}
+          <SelectPrimitive.Icon asChild>
+            <ChevronDownIcon className="h-4 w-4 opacity-50" />
+          </SelectPrimitive.Icon>
+        </SelectPrimitive.Trigger>
+      ))
+
+      SelectTrigger.displayName = SelectPrimitive.Trigger.displayName
+
+
+      const SelectScrollUpButton = React.forwardRef<
+        React.ElementRef<typeof SelectPrimitive.ScrollUpButton>,
+        React.ComponentPropsWithoutRef<typeof SelectPrimitive.ScrollUpButton>
+      >(({ className, ...props }, ref) => (
+        <SelectPrimitive.ScrollUpButton
+          ref={ref}
+          className={cn(
+            "flex cursor-default items-center justify-center py-1",
+            className
+          )}
+          {...props}
+        >
+          <ChevronUpIcon className="h-4 w-4" />
+        </SelectPrimitive.ScrollUpButton>
+      ))
+
+      SelectScrollUpButton.displayName =
+      SelectPrimitive.ScrollUpButton.displayName
+
+
+      const SelectScrollDownButton = React.forwardRef<
+        React.ElementRef<typeof SelectPrimitive.ScrollDownButton>,
+        React.ComponentPropsWithoutRef<typeof SelectPrimitive.ScrollDownButton>
+      >(({ className, ...props }, ref) => (
+        <SelectPrimitive.ScrollDownButton
+          ref={ref}
+          className={cn(
+            "flex cursor-default items-center justify-center py-1",
+            className
+          )}
+          {...props}
+        >
+          <ChevronDownIcon className="h-4 w-4" />
+        </SelectPrimitive.ScrollDownButton>
+      ))
+
+      SelectScrollDownButton.displayName =
+        SelectPrimitive.ScrollDownButton.displayName
+
+      const SelectContent = React.forwardRef<
+        React.ElementRef<typeof SelectPrimitive.Content>,
+        React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content>
+      >(({ className, children, position = "popper", ...props }, ref) => (
+        <SelectPrimitive.Portal>
+          <SelectPrimitive.Content
+            ref={ref}
+            className={cn(
+              "relative z-50 max-h-[--radix-select-content-available-height] min-w-[8rem] overflow-y-auto overflow-x-hidden rounded-md border bg-popover text-popover-foreground shadow-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 origin-[--radix-select-content-transform-origin]",
+              position === "popper" &&
+                "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
+              className
+            )}
+            position={position}
+            {...props}
+          >
+            <SelectScrollUpButton />
+            <SelectPrimitive.Viewport
+              className={cn(
+                "p-1",
+                position === "popper" &&
+                  "h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)]"
+              )}
+            >
+              {children}
+            </SelectPrimitive.Viewport>
+            <SelectScrollDownButton />
+          </SelectPrimitive.Content>
+        </SelectPrimitive.Portal>
+      ))
+
+      SelectContent.displayName = SelectPrimitive.Content.displayName
+
+
+      const SelectLabel = React.forwardRef<
+        React.ElementRef<typeof SelectPrimitive.Label>,
+        React.ComponentPropsWithoutRef<typeof SelectPrimitive.Label>
+      >(({ className, ...props }, ref) => (
+        <SelectPrimitive.Label
+          ref={ref}
+          className={cn("px-2 py-1.5 text-sm font-semibold", className)}
+          {...props}
+        />
+      ))
+
+      SelectLabel.displayName = SelectPrimitive.Label.displayName
+
+
+      const SelectItem = React.forwardRef<
+        React.ElementRef<typeof SelectPrimitive.Item>,
+        React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item>
+      >(({ className, children, ...props }, ref) => (
+        <SelectPrimitive.Item
+          ref={ref}
+          className={cn(
+            "relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-2 pr-8 text-sm outline-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+            className
+          )}
+          {...props}
+        >
+          <span className="absolute right-2 flex h-3.5 w-3.5 items-center justify-center">
+            <SelectPrimitive.ItemIndicator>
+              <CheckIcon className="h-4 w-4" />
+            </SelectPrimitive.ItemIndicator>
+          </span>
+          <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+        </SelectPrimitive.Item>
+      ))
+
+      SelectItem.displayName = SelectPrimitive.Item.displayName
+
+
+      const SelectSeparator = React.forwardRef<
+        React.ElementRef<typeof SelectPrimitive.Separator>,
+        React.ComponentPropsWithoutRef<typeof SelectPrimitive.Separator>
+      >(({ className, ...props }, ref) => (
+        <SelectPrimitive.Separator
+          ref={ref}
+          className={cn("-mx-1 my-1 h-px bg-muted", className)}
+          {...props}
+        />
+      ))
+
+      SelectSeparator.displayName = SelectPrimitive.Separator.displayName
+
+
+      export {
+        Select,
+        SelectGroup,
+        SelectValue,
+        SelectTrigger,
+        SelectContent,
+        SelectLabel,
+        SelectItem,
+        SelectSeparator,
+        SelectScrollUpButton,
+        SelectScrollDownButton,
+      }
+
+    components/ui/switch.tsx: |+
+      "use client"
+
+      import * as React from "react"
+      import * as SwitchPrimitives from "@radix-ui/react-switch"
+
+      import { cn } from "@/lib/utils"
+
+      const Switch = React.forwardRef<
+        React.ElementRef<typeof SwitchPrimitives.Root>,
+        React.ComponentPropsWithoutRef<typeof SwitchPrimitives.Root>
+      >(({ className, ...props }, ref) => (
+        <SwitchPrimitives.Root
+          className={cn(
+            "peer inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=unchecked]:bg-input",
+            className
+          )}
+          {...props}
+          ref={ref}
+        >
+          <SwitchPrimitives.Thumb
+            className={cn(
+              "pointer-events-none block h-4 w-4 rounded-full bg-background shadow-lg ring-0 transition-transform data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0"
+            )}
+          />
+        </SwitchPrimitives.Root>
+      ))
+      Switch.displayName = SwitchPrimitives.Root.displayName
+
+      export { Switch }
+
+    components/ui/slider.tsx: |+
+      import * as React from "react"
+      import * as SliderPrimitive from "@radix-ui/react-slider"
+
+      import { cn } from "@/lib/utils"
+
+      const Slider = React.forwardRef<
+        React.ElementRef<typeof SliderPrimitive.Root>,
+        React.ComponentPropsWithoutRef<typeof SliderPrimitive.Root>
+      >(({ className, ...props }, ref) => (
+        <SliderPrimitive.Root
+          ref={ref}
+          className={cn(
+            "relative flex w-full touch-none select-none items-center",
+            className
+          )}
+          {...props}
+        >
+          <SliderPrimitive.Track className="relative h-1.5 w-full grow overflow-hidden rounded-full bg-primary/20">
+            <SliderPrimitive.Range className="absolute h-full bg-primary" />
+          </SliderPrimitive.Track>
+          <SliderPrimitive.Thumb className="block h-4 w-4 rounded-full border border-primary/50 bg-background shadow transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50" />
+        </SliderPrimitive.Root>
+      ))
+      Slider.displayName = SliderPrimitive.Root.displayName
+
+      export { Slider }
+
+    components/ui/dialog.tsx: |+
+      "use client"
+
+      import * as React from "react"
+      import * as DialogPrimitive from "@radix-ui/react-dialog"
+      import { cn } from "@/lib/utils"
+      import { Cross2Icon } from "@radix-ui/react-icons"
+
+      const Dialog = DialogPrimitive.Root
+
+      const DialogTrigger = DialogPrimitive.Trigger
+
+      const DialogPortal = DialogPrimitive.Portal
+
+      const DialogClose = DialogPrimitive.Close
+
+      const DialogOverlay = React.forwardRef<
+        React.ElementRef<typeof DialogPrimitive.Overlay>,
+        React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay>
+      >(({ className, ...props }, ref) => (
+        <DialogPrimitive.Overlay
+          ref={ref}
+          className={cn(
+            "fixed inset-0 z-50 bg-black/80  data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+            className
+          )}
+          {...props}
+        />
+      ))
+      DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
+
+      const DialogContent = React.forwardRef<
+        React.ElementRef<typeof DialogPrimitive.Content>,
+        React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
+      >(({ className, children, ...props }, ref) => (
+        <DialogPortal>
+          <DialogOverlay />
+          <DialogPrimitive.Content
+            ref={ref}
+            className={cn(
+              "fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-6 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg",
+              className
+            )}
+            {...props}
+          >
+            {children}
+            <DialogPrimitive.Close className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
+              <Cross2Icon className="h-4 w-4" />
+              <span className="sr-only">Close</span>
+            </DialogPrimitive.Close>
+          </DialogPrimitive.Content>
+        </DialogPortal>
+      ))
+      DialogContent.displayName = DialogPrimitive.Content.displayName
+
+      const DialogHeader = ({
+        className,
+        ...props
+      }: React.HTMLAttributes<HTMLDivElement>) => (
+        <div
+          className={cn(
+            "flex flex-col space-y-1.5 text-center sm:text-left",
+            className
+          )}
+          {...props}
+        />
+      )
+      DialogHeader.displayName = "DialogHeader"
+
+      const DialogFooter = ({
+        className,
+        ...props
+      }: React.HTMLAttributes<HTMLDivElement>) => (
+        <div
+          className={cn(
+            "flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2",
+            className
+          )}
+          {...props}
+        />
+      )
+      DialogFooter.displayName = "DialogFooter"
+
+      const DialogTitle = React.forwardRef<
+        React.ElementRef<typeof DialogPrimitive.Title>,
+        React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>
+      >(({ className, ...props }, ref) => (
+        <DialogPrimitive.Title
+          ref={ref}
+          className={cn(
+            "text-lg font-semibold leading-none tracking-tight",
+            className
+          )}
+          {...props}
+        />
+      ))
+      DialogTitle.displayName = DialogPrimitive.Title.displayName
+
+      const DialogDescription = React.forwardRef<
+        React.ElementRef<typeof DialogPrimitive.Description>,
+        React.ComponentPropsWithoutRef<typeof DialogPrimitive.Description>
+      >(({ className, ...props }, ref) => (
+        <DialogPrimitive.Description
+          ref={ref}
+          className={cn("text-sm text-muted-foreground", className)}
+          {...props}
+        />
+      ))
+      DialogDescription.displayName = DialogPrimitive.Description.displayName
+
+      export {
+        Dialog,
+        DialogPortal,
+        DialogOverlay,
+        DialogTrigger,
+        DialogClose,
+        DialogContent,
+        DialogHeader,
+        DialogFooter,
+        DialogTitle,
+        DialogDescription,
+      }
+
+    components/ui/dropdown-menu.tsx: >+
+      import * as React from "react"
+
+      import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu"
+
+      import { cn } from "@/lib/utils"
+
+      import { CheckIcon, ChevronRightIcon, DotFilledIcon } from
+      "@radix-ui/react-icons"
+
+
+      const DropdownMenu = DropdownMenuPrimitive.Root
+
+
+      const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger
+
+
+      const DropdownMenuGroup = DropdownMenuPrimitive.Group
+
+
+      const DropdownMenuPortal = DropdownMenuPrimitive.Portal
+
+
+      const DropdownMenuSub = DropdownMenuPrimitive.Sub
+
+
+      const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup
+
+
+      const DropdownMenuSubTrigger = React.forwardRef<
+        React.ElementRef<typeof DropdownMenuPrimitive.SubTrigger>,
+        React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubTrigger> & {
+          inset?: boolean
+        }
+      >(({ className, inset, children, ...props }, ref) => (
+        <DropdownMenuPrimitive.SubTrigger
+          ref={ref}
+          className={cn(
+            "flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none focus:bg-accent data-[state=open]:bg-accent [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+            inset && "pl-8",
+            className
+          )}
+          {...props}
+        >
+          {children}
+          <ChevronRightIcon className="ml-auto" />
+        </DropdownMenuPrimitive.SubTrigger>
+      ))
+
+      DropdownMenuSubTrigger.displayName =
+        DropdownMenuPrimitive.SubTrigger.displayName
+
+      const DropdownMenuSubContent = React.forwardRef<
+        React.ElementRef<typeof DropdownMenuPrimitive.SubContent>,
+        React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubContent>
+      >(({ className, ...props }, ref) => (
+        <DropdownMenuPrimitive.SubContent
+          ref={ref}
+          className={cn(
+            "z-50 min-w-[8rem] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-lg data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 origin-[--radix-dropdown-menu-content-transform-origin]",
+            className
+          )}
+          {...props}
+        />
+      ))
+
+      DropdownMenuSubContent.displayName =
+        DropdownMenuPrimitive.SubContent.displayName
+
+      const DropdownMenuContent = React.forwardRef<
+        React.ElementRef<typeof DropdownMenuPrimitive.Content>,
+        React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Content>
+      >(({ className, sideOffset = 4, ...props }, ref) => (
+        <DropdownMenuPrimitive.Portal>
+          <DropdownMenuPrimitive.Content
+            ref={ref}
+            sideOffset={sideOffset}
+            className={cn(
+              "z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[8rem] overflow-y-auto overflow-x-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md",
+              "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 origin-[--radix-dropdown-menu-content-transform-origin]",
+              className
+            )}
+            {...props}
+          />
+        </DropdownMenuPrimitive.Portal>
+      ))
+
+      DropdownMenuContent.displayName =
+      DropdownMenuPrimitive.Content.displayName
+
+
+      const DropdownMenuItem = React.forwardRef<
+        React.ElementRef<typeof DropdownMenuPrimitive.Item>,
+        React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Item> & {
+          inset?: boolean
+        }
+      >(({ className, inset, ...props }, ref) => (
+        <DropdownMenuPrimitive.Item
+          ref={ref}
+          className={cn(
+            "relative flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&>svg]:size-4 [&>svg]:shrink-0",
+            inset && "pl-8",
+            className
+          )}
+          {...props}
+        />
+      ))
+
+      DropdownMenuItem.displayName = DropdownMenuPrimitive.Item.displayName
+
+
+      const DropdownMenuCheckboxItem = React.forwardRef<
+        React.ElementRef<typeof DropdownMenuPrimitive.CheckboxItem>,
+        React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.CheckboxItem>
+      >(({ className, children, checked, ...props }, ref) => (
+        <DropdownMenuPrimitive.CheckboxItem
+          ref={ref}
+          className={cn(
+            "relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+            className
+          )}
+          checked={checked}
+          {...props}
+        >
+          <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
+            <DropdownMenuPrimitive.ItemIndicator>
+              <CheckIcon className="h-4 w-4" />
+            </DropdownMenuPrimitive.ItemIndicator>
+          </span>
+          {children}
+        </DropdownMenuPrimitive.CheckboxItem>
+      ))
+
+      DropdownMenuCheckboxItem.displayName =
+        DropdownMenuPrimitive.CheckboxItem.displayName
+
+      const DropdownMenuRadioItem = React.forwardRef<
+        React.ElementRef<typeof DropdownMenuPrimitive.RadioItem>,
+        React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.RadioItem>
+      >(({ className, children, ...props }, ref) => (
+        <DropdownMenuPrimitive.RadioItem
+          ref={ref}
+          className={cn(
+            "relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+            className
+          )}
+          {...props}
+        >
+          <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
+            <DropdownMenuPrimitive.ItemIndicator>
+              <DotFilledIcon className="h-2 w-2 fill-current" />
+            </DropdownMenuPrimitive.ItemIndicator>
+          </span>
+          {children}
+        </DropdownMenuPrimitive.RadioItem>
+      ))
+
+      DropdownMenuRadioItem.displayName =
+      DropdownMenuPrimitive.RadioItem.displayName
+
+
+      const DropdownMenuLabel = React.forwardRef<
+        React.ElementRef<typeof DropdownMenuPrimitive.Label>,
+        React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Label> & {
+          inset?: boolean
+        }
+      >(({ className, inset, ...props }, ref) => (
+        <DropdownMenuPrimitive.Label
+          ref={ref}
+          className={cn(
+            "px-2 py-1.5 text-sm font-semibold",
+            inset && "pl-8",
+            className
+          )}
+          {...props}
+        />
+      ))
+
+      DropdownMenuLabel.displayName = DropdownMenuPrimitive.Label.displayName
+
+
+      const DropdownMenuSeparator = React.forwardRef<
+        React.ElementRef<typeof DropdownMenuPrimitive.Separator>,
+        React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Separator>
+      >(({ className, ...props }, ref) => (
+        <DropdownMenuPrimitive.Separator
+          ref={ref}
+          className={cn("-mx-1 my-1 h-px bg-muted", className)}
+          {...props}
+        />
+      ))
+
+      DropdownMenuSeparator.displayName =
+      DropdownMenuPrimitive.Separator.displayName
+
+
+      const DropdownMenuShortcut = ({
+        className,
+        ...props
+      }: React.HTMLAttributes<HTMLSpanElement>) => {
+        return (
+          <span
+            className={cn("ml-auto text-xs tracking-widest opacity-60", className)}
+            {...props}
+          />
+        )
+      }
+
+      DropdownMenuShortcut.displayName = "DropdownMenuShortcut"
+
+
+      export {
+        DropdownMenu,
+        DropdownMenuTrigger,
+        DropdownMenuContent,
+        DropdownMenuItem,
+        DropdownMenuCheckboxItem,
+        DropdownMenuRadioItem,
+        DropdownMenuLabel,
+        DropdownMenuSeparator,
+        DropdownMenuShortcut,
+        DropdownMenuGroup,
+        DropdownMenuPortal,
+        DropdownMenuSub,
+        DropdownMenuSubContent,
+        DropdownMenuSubTrigger,
+        DropdownMenuRadioGroup,
+      }
+
+    components/ui/tabs.tsx: |+
+      "use client"
+
+      import * as React from "react"
+      import * as TabsPrimitive from "@radix-ui/react-tabs"
+
+      import { cn } from "@/lib/utils"
+
+      const Tabs = TabsPrimitive.Root
+
+      const TabsList = React.forwardRef<
+        React.ElementRef<typeof TabsPrimitive.List>,
+        React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>
+      >(({ className, ...props }, ref) => (
+        <TabsPrimitive.List
+          ref={ref}
+          className={cn(
+            "inline-flex h-9 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground",
+            className
+          )}
+          {...props}
+        />
+      ))
+      TabsList.displayName = TabsPrimitive.List.displayName
+
+      const TabsTrigger = React.forwardRef<
+        React.ElementRef<typeof TabsPrimitive.Trigger>,
+        React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>
+      >(({ className, ...props }, ref) => (
+        <TabsPrimitive.Trigger
+          ref={ref}
+          className={cn(
+            "inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow",
+            className
+          )}
+          {...props}
+        />
+      ))
+      TabsTrigger.displayName = TabsPrimitive.Trigger.displayName
+
+      const TabsContent = React.forwardRef<
+        React.ElementRef<typeof TabsPrimitive.Content>,
+        React.ComponentPropsWithoutRef<typeof TabsPrimitive.Content>
+      >(({ className, ...props }, ref) => (
+        <TabsPrimitive.Content
+          ref={ref}
+          className={cn(
+            "mt-2 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+            className
+          )}
+          {...props}
+        />
+      ))
+      TabsContent.displayName = TabsPrimitive.Content.displayName
+
+      export { Tabs, TabsList, TabsTrigger, TabsContent }
+
+    components/ui/badge.tsx: |+
+      import * as React from "react"
+      import { cva, type VariantProps } from "class-variance-authority"
+
+      import { cn } from "@/lib/utils"
+
+      const badgeVariants = cva(
+        "inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+        {
+          variants: {
+            variant: {
+              default:
+                "border-transparent bg-primary text-primary-foreground shadow hover:bg-primary/80",
+              secondary:
+                "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
+              destructive:
+                "border-transparent bg-destructive text-destructive-foreground shadow hover:bg-destructive/80",
+              outline: "text-foreground",
+            },
+          },
+          defaultVariants: {
+            variant: "default",
+          },
+        }
+      )
+
+      export interface BadgeProps
+        extends React.HTMLAttributes<HTMLDivElement>,
+          VariantProps<typeof badgeVariants> {}
+
+      function Badge({ className, variant, ...props }: BadgeProps) {
+        return (
+          <div className={cn(badgeVariants({ variant }), className)} {...props} />
+        )
+      }
+
+      export { Badge, badgeVariants }
+
+    components/ui/avatar.tsx: |+
+      import * as React from "react"
+      import * as AvatarPrimitive from "@radix-ui/react-avatar"
+
+      import { cn } from "@/lib/utils"
+
+      const Avatar = React.forwardRef<
+        React.ElementRef<typeof AvatarPrimitive.Root>,
+        React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Root>
+      >(({ className, ...props }, ref) => (
+        <AvatarPrimitive.Root
+          ref={ref}
+          className={cn(
+            "relative flex h-10 w-10 shrink-0 overflow-hidden rounded-full",
+            className
+          )}
+          {...props}
+        />
+      ))
+      Avatar.displayName = AvatarPrimitive.Root.displayName
+
+      const AvatarImage = React.forwardRef<
+        React.ElementRef<typeof AvatarPrimitive.Image>,
+        React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Image>
+      >(({ className, ...props }, ref) => (
+        <AvatarPrimitive.Image
+          ref={ref}
+          className={cn("aspect-square h-full w-full", className)}
+          {...props}
+        />
+      ))
+      AvatarImage.displayName = AvatarPrimitive.Image.displayName
+
+      const AvatarFallback = React.forwardRef<
+        React.ElementRef<typeof AvatarPrimitive.Fallback>,
+        React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Fallback>
+      >(({ className, ...props }, ref) => (
+        <AvatarPrimitive.Fallback
+          ref={ref}
+          className={cn(
+            "flex h-full w-full items-center justify-center rounded-full bg-muted",
+            className
+          )}
+          {...props}
+        />
+      ))
+      AvatarFallback.displayName = AvatarPrimitive.Fallback.displayName
+
+      export { Avatar, AvatarImage, AvatarFallback }
+
+    components/ui/separator.tsx: |+
+      "use client"
+
+      import * as React from "react"
+      import * as SeparatorPrimitive from "@radix-ui/react-separator"
+
+      import { cn } from "@/lib/utils"
+
+      const Separator = React.forwardRef<
+        React.ElementRef<typeof SeparatorPrimitive.Root>,
+        React.ComponentPropsWithoutRef<typeof SeparatorPrimitive.Root>
+      >(
+        (
+          { className, orientation = "horizontal", decorative = true, ...props },
+          ref
+        ) => (
+          <SeparatorPrimitive.Root
+            ref={ref}
+            decorative={decorative}
+            orientation={orientation}
+            className={cn(
+              "shrink-0 bg-border",
+              orientation === "horizontal" ? "h-[1px] w-full" : "h-full w-[1px]",
+              className
+            )}
+            {...props}
+          />
+        )
+      )
+      Separator.displayName = SeparatorPrimitive.Root.displayName
+
+      export { Separator }
+
+    components/ui/toast.tsx: |+
+      import * as React from "react"
+      import * as ToastPrimitives from "@radix-ui/react-toast"
+      import { cva, type VariantProps } from "class-variance-authority"
+      import { cn } from "@/lib/utils"
+      import { Cross2Icon } from "@radix-ui/react-icons"
+
+      const ToastProvider = ToastPrimitives.Provider
+
+      const ToastViewport = React.forwardRef<
+        React.ElementRef<typeof ToastPrimitives.Viewport>,
+        React.ComponentPropsWithoutRef<typeof ToastPrimitives.Viewport>
+      >(({ className, ...props }, ref) => (
+        <ToastPrimitives.Viewport
+          ref={ref}
+          className={cn(
+            "fixed top-0 z-[100] flex max-h-screen w-full flex-col-reverse p-4 sm:bottom-0 sm:right-0 sm:top-auto sm:flex-col md:max-w-[420px]",
+            className
+          )}
+          {...props}
+        />
+      ))
+      ToastViewport.displayName = ToastPrimitives.Viewport.displayName
+
+      const toastVariants = cva(
+        "group pointer-events-auto relative flex w-full items-center justify-between space-x-2 overflow-hidden rounded-md border p-4 pr-6 shadow-lg transition-all data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-80 data-[state=closed]:slide-out-to-right-full data-[state=open]:slide-in-from-top-full data-[state=open]:sm:slide-in-from-bottom-full",
+        {
+          variants: {
+            variant: {
+              default: "border bg-background text-foreground",
+              destructive:
+                "destructive group border-destructive bg-destructive text-destructive-foreground",
+            },
+          },
+          defaultVariants: {
+            variant: "default",
+          },
+        }
+      )
+
+      const Toast = React.forwardRef<
+        React.ElementRef<typeof ToastPrimitives.Root>,
+        React.ComponentPropsWithoutRef<typeof ToastPrimitives.Root> &
+          VariantProps<typeof toastVariants>
+      >(({ className, variant, ...props }, ref) => {
+        return (
+          <ToastPrimitives.Root
+            ref={ref}
+            className={cn(toastVariants({ variant }), className)}
+            {...props}
+          />
+        )
+      })
+      Toast.displayName = ToastPrimitives.Root.displayName
+
+      const ToastAction = React.forwardRef<
+        React.ElementRef<typeof ToastPrimitives.Action>,
+        React.ComponentPropsWithoutRef<typeof ToastPrimitives.Action>
+      >(({ className, ...props }, ref) => (
+        <ToastPrimitives.Action
+          ref={ref}
+          className={cn(
+            "inline-flex h-8 shrink-0 items-center justify-center rounded-md border bg-transparent px-3 text-sm font-medium transition-colors hover:bg-secondary focus:outline-none focus:ring-1 focus:ring-ring disabled:pointer-events-none disabled:opacity-50 group-[.destructive]:border-muted/40 group-[.destructive]:hover:border-destructive/30 group-[.destructive]:hover:bg-destructive group-[.destructive]:hover:text-destructive-foreground group-[.destructive]:focus:ring-destructive",
+            className
+          )}
+          {...props}
+        />
+      ))
+      ToastAction.displayName = ToastPrimitives.Action.displayName
+
+      const ToastClose = React.forwardRef<
+        React.ElementRef<typeof ToastPrimitives.Close>,
+        React.ComponentPropsWithoutRef<typeof ToastPrimitives.Close>
+      >(({ className, ...props }, ref) => (
+        <ToastPrimitives.Close
+          ref={ref}
+          className={cn(
+            "absolute right-1 top-1 rounded-md p-1 text-foreground/50 opacity-0 transition-opacity hover:text-foreground focus:opacity-100 focus:outline-none focus:ring-1 group-hover:opacity-100 group-[.destructive]:text-red-300 group-[.destructive]:hover:text-red-50 group-[.destructive]:focus:ring-red-400 group-[.destructive]:focus:ring-offset-red-600",
+            className
+          )}
+          toast-close=""
+          {...props}
+        >
+          <Cross2Icon className="h-4 w-4" />
+        </ToastPrimitives.Close>
+      ))
+      ToastClose.displayName = ToastPrimitives.Close.displayName
+
+      const ToastTitle = React.forwardRef<
+        React.ElementRef<typeof ToastPrimitives.Title>,
+        React.ComponentPropsWithoutRef<typeof ToastPrimitives.Title>
+      >(({ className, ...props }, ref) => (
+        <ToastPrimitives.Title
+          ref={ref}
+          className={cn("text-sm font-semibold [&+div]:text-xs", className)}
+          {...props}
+        />
+      ))
+      ToastTitle.displayName = ToastPrimitives.Title.displayName
+
+      const ToastDescription = React.forwardRef<
+        React.ElementRef<typeof ToastPrimitives.Description>,
+        React.ComponentPropsWithoutRef<typeof ToastPrimitives.Description>
+      >(({ className, ...props }, ref) => (
+        <ToastPrimitives.Description
+          ref={ref}
+          className={cn("text-sm opacity-90", className)}
+          {...props}
+        />
+      ))
+      ToastDescription.displayName = ToastPrimitives.Description.displayName
+
+      type ToastProps = React.ComponentPropsWithoutRef<typeof Toast>
+
+      type ToastActionElement = React.ReactElement<typeof ToastAction>
+
+      export {
+        type ToastProps,
+        type ToastActionElement,
+        ToastProvider,
+        ToastViewport,
+        Toast,
+        ToastTitle,
+        ToastDescription,
+        ToastClose,
+        ToastAction,
+      }
+
+    hooks/use-toast.ts: |+
+      "use client"
+
+      // Inspired by react-hot-toast library
+      import * as React from "react"
+
+      import type {
+        ToastActionElement,
+        ToastProps,
+      } from "@/components/ui/toast"
+
+      const TOAST_LIMIT = 1
+      const TOAST_REMOVE_DELAY = 1000000
+
+      type ToasterToast = ToastProps & {
+        id: string
+        title?: React.ReactNode
+        description?: React.ReactNode
+        action?: ToastActionElement
+      }
+
+      const actionTypes = {
+        ADD_TOAST: "ADD_TOAST",
+        UPDATE_TOAST: "UPDATE_TOAST",
+        DISMISS_TOAST: "DISMISS_TOAST",
+        REMOVE_TOAST: "REMOVE_TOAST",
+      } as const
+
+      let count = 0
+
+      function genId() {
+        count = (count + 1) % Number.MAX_SAFE_INTEGER
+        return count.toString()
+      }
+
+      type ActionType = typeof actionTypes
+
+      type Action =
+        | {
+            type: ActionType["ADD_TOAST"]
+            toast: ToasterToast
+          }
+        | {
+            type: ActionType["UPDATE_TOAST"]
+            toast: Partial<ToasterToast>
+          }
+        | {
+            type: ActionType["DISMISS_TOAST"]
+            toastId?: ToasterToast["id"]
+          }
+        | {
+            type: ActionType["REMOVE_TOAST"]
+            toastId?: ToasterToast["id"]
+          }
+
+      interface State {
+        toasts: ToasterToast[]
+      }
+
+      const toastTimeouts = new Map<string, ReturnType<typeof setTimeout>>()
+
+      const addToRemoveQueue = (toastId: string) => {
+        if (toastTimeouts.has(toastId)) {
+          return
+        }
+
+        const timeout = setTimeout(() => {
+          toastTimeouts.delete(toastId)
+          dispatch({
+            type: "REMOVE_TOAST",
+            toastId: toastId,
+          })
+        }, TOAST_REMOVE_DELAY)
+
+        toastTimeouts.set(toastId, timeout)
+      }
+
+      export const reducer = (state: State, action: Action): State => {
+        switch (action.type) {
+          case "ADD_TOAST":
+            return {
+              ...state,
+              toasts: [action.toast, ...state.toasts].slice(0, TOAST_LIMIT),
+            }
+
+          case "UPDATE_TOAST":
+            return {
+              ...state,
+              toasts: state.toasts.map((t) =>
+                t.id === action.toast.id ? { ...t, ...action.toast } : t
+              ),
+            }
+
+          case "DISMISS_TOAST": {
+            const { toastId } = action
+
+            // ! Side effects ! - This could be extracted into a dismissToast() action,
+            // but I'll keep it here for simplicity
+            if (toastId) {
+              addToRemoveQueue(toastId)
+            } else {
+              state.toasts.forEach((toast) => {
+                addToRemoveQueue(toast.id)
+              })
+            }
+
+            return {
+              ...state,
+              toasts: state.toasts.map((t) =>
+                t.id === toastId || toastId === undefined
+                  ? {
+                      ...t,
+                      open: false,
+                    }
+                  : t
+              ),
+            }
+          }
+          case "REMOVE_TOAST":
+            if (action.toastId === undefined) {
+              return {
+                ...state,
+                toasts: [],
+              }
+            }
+            return {
+              ...state,
+              toasts: state.toasts.filter((t) => t.id !== action.toastId),
+            }
+        }
+      }
+
+      const listeners: Array<(state: State) => void> = []
+
+      let memoryState: State = { toasts: [] }
+
+      function dispatch(action: Action) {
+        memoryState = reducer(memoryState, action)
+        listeners.forEach((listener) => {
+          listener(memoryState)
+        })
+      }
+
+      type Toast = Omit<ToasterToast, "id">
+
+      function toast({ ...props }: Toast) {
+        const id = genId()
+
+        const update = (props: ToasterToast) =>
+          dispatch({
+            type: "UPDATE_TOAST",
+            toast: { ...props, id },
+          })
+        const dismiss = () => dispatch({ type: "DISMISS_TOAST", toastId: id })
+
+        dispatch({
+          type: "ADD_TOAST",
+          toast: {
+            ...props,
+            id,
+            open: true,
+            onOpenChange: (open) => {
+              if (!open) dismiss()
+            },
+          },
+        })
+
+        return {
+          id: id,
+          dismiss,
+          update,
+        }
+      }
+
+      function useToast() {
+        const [state, setState] = React.useState<State>(memoryState)
+
+        React.useEffect(() => {
+          listeners.push(setState)
+          return () => {
+            const index = listeners.indexOf(setState)
+            if (index > -1) {
+              listeners.splice(index, 1)
+            }
+          }
+        }, [state])
+
+        return {
+          ...state,
+          toast,
+          dismiss: (toastId?: string) => dispatch({ type: "DISMISS_TOAST", toastId }),
+        }
+      }
+
+      export { useToast, toast }
+
+    components/ui/toaster.tsx: |+
+      import { useToast } from "@/hooks/use-toast"
+      import {
+        Toast,
+        ToastClose,
+        ToastDescription,
+        ToastProvider,
+        ToastTitle,
+        ToastViewport,
+      } from "@/components/ui/toast"
+
+      export function Toaster() {
+        const { toasts } = useToast()
+
+        return (
+          <ToastProvider>
+            {toasts.map(function ({ id, title, description, action, ...props }) {
+              return (
+                <Toast key={id} {...props}>
+                  <div className="grid gap-1">
+                    {title && <ToastTitle>{title}</ToastTitle>}
+                    {description && (
+                      <ToastDescription>{description}</ToastDescription>
+                    )}
+                  </div>
+                  {action}
+                  <ToastClose />
+                </Toast>
+              )
+            })}
+            <ToastViewport />
+          </ToastProvider>
+        )
+      }
+
+    components/ui/sheet.tsx: |+
+      "use client"
+
+      import * as React from "react"
+      import * as SheetPrimitive from "@radix-ui/react-dialog"
+      import { cva, type VariantProps } from "class-variance-authority"
+      import { cn } from "@/lib/utils"
+      import { Cross2Icon } from "@radix-ui/react-icons"
+
+      const Sheet = SheetPrimitive.Root
+
+      const SheetTrigger = SheetPrimitive.Trigger
+
+      const SheetClose = SheetPrimitive.Close
+
+      const SheetPortal = SheetPrimitive.Portal
+
+      const SheetOverlay = React.forwardRef<
+        React.ElementRef<typeof SheetPrimitive.Overlay>,
+        React.ComponentPropsWithoutRef<typeof SheetPrimitive.Overlay>
+      >(({ className, ...props }, ref) => (
+        <SheetPrimitive.Overlay
+          className={cn(
+            "fixed inset-0 z-50 bg-black/80  data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+            className
+          )}
+          {...props}
+          ref={ref}
+        />
+      ))
+      SheetOverlay.displayName = SheetPrimitive.Overlay.displayName
+
+      const sheetVariants = cva(
+        "fixed z-50 gap-4 bg-background p-6 shadow-lg transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-500 data-[state=open]:animate-in data-[state=closed]:animate-out",
+        {
+          variants: {
+            side: {
+              top: "inset-x-0 top-0 border-b data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top",
+              bottom:
+                "inset-x-0 bottom-0 border-t data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
+              left: "inset-y-0 left-0 h-full w-3/4 border-r data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left sm:max-w-sm",
+              right:
+                "inset-y-0 right-0 h-full w-3/4 border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:max-w-sm",
+            },
+          },
+          defaultVariants: {
+            side: "right",
+          },
+        }
+      )
+
+      interface SheetContentProps
+        extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content>,
+          VariantProps<typeof sheetVariants> {}
+
+      const SheetContent = React.forwardRef<
+        React.ElementRef<typeof SheetPrimitive.Content>,
+        SheetContentProps
+      >(({ side = "right", className, children, ...props }, ref) => (
+        <SheetPortal>
+          <SheetOverlay />
+          <SheetPrimitive.Content
+            ref={ref}
+            className={cn(sheetVariants({ side }), className)}
+            {...props}
+          >
+            <SheetPrimitive.Close className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary">
+              <Cross2Icon className="h-4 w-4" />
+              <span className="sr-only">Close</span>
+            </SheetPrimitive.Close>
+            {children}
+          </SheetPrimitive.Content>
+        </SheetPortal>
+      ))
+      SheetContent.displayName = SheetPrimitive.Content.displayName
+
+      const SheetHeader = ({
+        className,
+        ...props
+      }: React.HTMLAttributes<HTMLDivElement>) => (
+        <div
+          className={cn(
+            "flex flex-col space-y-2 text-center sm:text-left",
+            className
+          )}
+          {...props}
+        />
+      )
+      SheetHeader.displayName = "SheetHeader"
+
+      const SheetFooter = ({
+        className,
+        ...props
+      }: React.HTMLAttributes<HTMLDivElement>) => (
+        <div
+          className={cn(
+            "flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2",
+            className
+          )}
+          {...props}
+        />
+      )
+      SheetFooter.displayName = "SheetFooter"
+
+      const SheetTitle = React.forwardRef<
+        React.ElementRef<typeof SheetPrimitive.Title>,
+        React.ComponentPropsWithoutRef<typeof SheetPrimitive.Title>
+      >(({ className, ...props }, ref) => (
+        <SheetPrimitive.Title
+          ref={ref}
+          className={cn("text-lg font-semibold text-foreground", className)}
+          {...props}
+        />
+      ))
+      SheetTitle.displayName = SheetPrimitive.Title.displayName
+
+      const SheetDescription = React.forwardRef<
+        React.ElementRef<typeof SheetPrimitive.Description>,
+        React.ComponentPropsWithoutRef<typeof SheetPrimitive.Description>
+      >(({ className, ...props }, ref) => (
+        <SheetPrimitive.Description
+          ref={ref}
+          className={cn("text-sm text-muted-foreground", className)}
+          {...props}
+        />
+      ))
+      SheetDescription.displayName = SheetPrimitive.Description.displayName
+
+      export {
+        Sheet,
+        SheetPortal,
+        SheetOverlay,
+        SheetTrigger,
+        SheetClose,
+        SheetContent,
+        SheetHeader,
+        SheetFooter,
+        SheetTitle,
+        SheetDescription,
+      }
+
+    components/ui/alert-dialog.tsx: |+
+      import * as React from "react"
+      import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog"
+
+      import { cn } from "@/lib/utils"
+      import { buttonVariants } from "@/components/ui/button"
+
+      const AlertDialog = AlertDialogPrimitive.Root
+
+      const AlertDialogTrigger = AlertDialogPrimitive.Trigger
+
+      const AlertDialogPortal = AlertDialogPrimitive.Portal
+
+      const AlertDialogOverlay = React.forwardRef<
+        React.ElementRef<typeof AlertDialogPrimitive.Overlay>,
+        React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Overlay>
+      >(({ className, ...props }, ref) => (
+        <AlertDialogPrimitive.Overlay
+          className={cn(
+            "fixed inset-0 z-50 bg-black/80 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+            className
+          )}
+          {...props}
+          ref={ref}
+        />
+      ))
+      AlertDialogOverlay.displayName = AlertDialogPrimitive.Overlay.displayName
+
+      const AlertDialogContent = React.forwardRef<
+        React.ElementRef<typeof AlertDialogPrimitive.Content>,
+        React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Content>
+      >(({ className, ...props }, ref) => (
+        <AlertDialogPortal>
+          <AlertDialogOverlay />
+          <AlertDialogPrimitive.Content
+            ref={ref}
+            className={cn(
+              "fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-6 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg",
+              className
+            )}
+            {...props}
+          />
+        </AlertDialogPortal>
+      ))
+      AlertDialogContent.displayName = AlertDialogPrimitive.Content.displayName
+
+      const AlertDialogHeader = ({
+        className,
+        ...props
+      }: React.HTMLAttributes<HTMLDivElement>) => (
+        <div
+          className={cn(
+            "flex flex-col space-y-2 text-center sm:text-left",
+            className
+          )}
+          {...props}
+        />
+      )
+      AlertDialogHeader.displayName = "AlertDialogHeader"
+
+      const AlertDialogFooter = ({
+        className,
+        ...props
+      }: React.HTMLAttributes<HTMLDivElement>) => (
+        <div
+          className={cn(
+            "flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2",
+            className
+          )}
+          {...props}
+        />
+      )
+      AlertDialogFooter.displayName = "AlertDialogFooter"
+
+      const AlertDialogTitle = React.forwardRef<
+        React.ElementRef<typeof AlertDialogPrimitive.Title>,
+        React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Title>
+      >(({ className, ...props }, ref) => (
+        <AlertDialogPrimitive.Title
+          ref={ref}
+          className={cn("text-lg font-semibold", className)}
+          {...props}
+        />
+      ))
+      AlertDialogTitle.displayName = AlertDialogPrimitive.Title.displayName
+
+      const AlertDialogDescription = React.forwardRef<
+        React.ElementRef<typeof AlertDialogPrimitive.Description>,
+        React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Description>
+      >(({ className, ...props }, ref) => (
+        <AlertDialogPrimitive.Description
+          ref={ref}
+          className={cn("text-sm text-muted-foreground", className)}
+          {...props}
+        />
+      ))
+      AlertDialogDescription.displayName =
+        AlertDialogPrimitive.Description.displayName
+
+      const AlertDialogAction = React.forwardRef<
+        React.ElementRef<typeof AlertDialogPrimitive.Action>,
+        React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Action>
+      >(({ className, ...props }, ref) => (
+        <AlertDialogPrimitive.Action
+          ref={ref}
+          className={cn(buttonVariants(), className)}
+          {...props}
+        />
+      ))
+      AlertDialogAction.displayName = AlertDialogPrimitive.Action.displayName
+
+      const AlertDialogCancel = React.forwardRef<
+        React.ElementRef<typeof AlertDialogPrimitive.Cancel>,
+        React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Cancel>
+      >(({ className, ...props }, ref) => (
+        <AlertDialogPrimitive.Cancel
+          ref={ref}
+          className={cn(
+            buttonVariants({ variant: "outline" }),
+            "mt-2 sm:mt-0",
+            className
+          )}
+          {...props}
+        />
+      ))
+      AlertDialogCancel.displayName = AlertDialogPrimitive.Cancel.displayName
+
+      export {
+        AlertDialog,
+        AlertDialogPortal,
+        AlertDialogOverlay,
+        AlertDialogTrigger,
+        AlertDialogContent,
+        AlertDialogHeader,
+        AlertDialogFooter,
+        AlertDialogTitle,
+        AlertDialogDescription,
+        AlertDialogAction,
+        AlertDialogCancel,
+      }
+
+    migrations/1725360647_create_document_tables.sql: >
+      -- Migration to create document scanner app tables
+
+      CREATE TABLE
+        users (
+          id SERIAL PRIMARY KEY,
+          email VARCHAR(255) UNIQUE,
+          name VARCHAR(255),
+          is_premium BOOLEAN DEFAULT FALSE,
+          settings JSONB DEFAULT '{}',
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+          updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+
+      CREATE TABLE
+        documents (
+          id SERIAL PRIMARY KEY,
+          user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+          title VARCHAR(255) NOT NULL,
+          file_path VARCHAR(500) NOT NULL,
+          file_type VARCHAR(50) NOT NULL,
+          file_size INTEGER,
+          thumbnail_path VARCHAR(500),
+          page_count INTEGER DEFAULT 1,
+          tags TEXT[],
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+          updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+
+      CREATE TABLE
+        document_pages (
+          id SERIAL PRIMARY KEY,
+          document_id INTEGER REFERENCES documents(id) ON DELETE CASCADE,
+          page_number INTEGER NOT NULL,
+          original_image TEXT NOT NULL,
+          processed_image TEXT,
+          has_signature BOOLEAN DEFAULT FALSE,
+          processing_settings JSONB DEFAULT '{}',
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+
+      CREATE TABLE
+        signatures (
+          id SERIAL PRIMARY KEY,
+          user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+          name VARCHAR(255) NOT NULL,
+          signature_data TEXT NOT NULL,
+          is_default BOOLEAN DEFAULT FALSE,
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+
+      CREATE INDEX idx_documents_user_id ON documents (user_id);
+
+      CREATE INDEX idx_documents_created_at ON documents (created_at);
+
+      CREATE INDEX idx_document_pages_document_id ON document_pages
+      (document_id);
+
+      CREATE INDEX idx_signatures_user_id ON signatures (user_id);
+    actions/loadDocuments.ts: |
+      import { action } from '@uibakery/data';
+
+      function loadDocuments() {
+        return action('loadDocuments', 'SQL', {
+          databaseName: '[Sample] Custom App_pFn7qiaHTK',
+          query: `
+            SELECT 
+              d.*,
+              COUNT(dp.id) as total_pages
+            FROM documents d
+            LEFT JOIN document_pages dp ON d.id = dp.document_id
+            GROUP BY d.id
+            ORDER BY d.created_at DESC
+          `,
+        });
+      }
+
+      export default loadDocuments;
+    actions/saveDocument.ts: |
+      import { action } from '@uibakery/data';
+
+      function saveDocument() {
+        return action('saveDocument', 'SQL', {
+          databaseName: '[Sample] Custom App_pFn7qiaHTK',
+          query: `
+            INSERT INTO documents (user_id, title, file_path, file_type, file_size, thumbnail_path, page_count, tags)
+            VALUES ({{ userId }}, {{ title }}, {{ filePath }}, {{ fileType }}, {{ fileSize }}, {{ thumbnailPath }}, {{ pageCount }}, {{ tags }})
+            RETURNING *
+          `,
+        });
+      }
+
+      export default saveDocument;
+    actions/saveDocumentPage.ts: |
+      import { action } from '@uibakery/data';
+
+      function saveDocumentPage() {
+        return action('saveDocumentPage', 'SQL', {
+          databaseName: '[Sample] Custom App_pFn7qiaHTK',
+          query: `
+            INSERT INTO document_pages (document_id, page_number, original_image, processed_image, has_signature, processing_settings)
+            VALUES ({{ documentId }}, {{ pageNumber }}, {{ originalImage }}, {{ processedImage }}, {{ hasSignature }}, {{ processingSettings }})
+            RETURNING *
+          `,
+        });
+      }
+
+      export default saveDocumentPage;
+    actions/loadUserSignatures.ts: |
+      import { action } from '@uibakery/data';
+
+      function loadUserSignatures() {
+        return action('loadUserSignatures', 'SQL', {
+          databaseName: '[Sample] Custom App_pFn7qiaHTK',
+          query: `
+            SELECT * FROM signatures 
+            WHERE user_id = {{ userId }}
+            ORDER BY is_default DESC, created_at DESC
+          `,
+        });
+      }
+
+      export default loadUserSignatures;
+    actions/saveSignature.ts: |
+      import { action } from '@uibakery/data';
+
+      function saveSignature() {
+        return action('saveSignature', 'SQL', {
+          databaseName: '[Sample] Custom App_pFn7qiaHTK',
+          query: `
+            INSERT INTO signatures (user_id, name, signature_data, is_default)
+            VALUES ({{ userId }}, {{ name }}, {{ signatureData }}, {{ isDefault }})
+            RETURNING *
+          `,
+        });
+      }
+
+      export default saveSignature;
+    components/ScanTab.tsx: >
+      'use client';
+
+
+      import { useState, useRef } from 'react';
+
+      import { Card, CardHeader, CardTitle, CardContent } from
+      '@/components/ui/card';
+
+      import { Button } from '@/components/ui/button';
+
+      import { Badge } from '@/components/ui/badge';
+
+      import { useToast } from '@/hooks/use-toast';
+
+      import { CameraScanner } from '@/components/CameraScanner';
+
+      import { Camera, Upload, Image as ImageIcon, ScanLine, Zap } from
+      'lucide-react';
+
+
+      export function ScanTab() {
+        const [showCameraScanner, setShowCameraScanner] = useState(false);
+        const [recentScans, setRecentScans] = useState<any[]>([]);
+        const fileInputRef = useRef<HTMLInputElement>(null);
+        const { toast } = useToast();
+
+        const handleCameraClick = () => {
+          setShowCameraScanner(true);
+        };
+
+        const handleFileUpload = () => {
+          fileInputRef.current?.click();
+        };
+
+        const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+          const file = event.target.files?.[0];
+          if (file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+              const imageData = e.target?.result as string;
+              // Add to recent scans
+              const newScan = {
+                id: Date.now(),
+                name: file.name,
+                imageData,
+                timestamp: new Date(),
+                settings: { brightness: 0, colorMode: 'original' }
+              };
+              setRecentScans(prev => [newScan, ...prev.slice(0, 4)]);
+              
+              toast({
+                title: 'File uploaded!',
+                description: `${file.name} has been added to your documents.`,
+              });
+            };
+            reader.readAsDataURL(file);
+          }
+        };
+
+        const handleScanSave = (imageData: string, settings: any) => {
+          const newScan = {
+            id: Date.now(),
+            name: `Scan_${new Date().toISOString().split('T')[0]}`,
+            imageData,
+            timestamp: new Date(),
+            settings
+          };
+          setRecentScans(prev => [newScan, ...prev.slice(0, 4)]);
+        };
+
+        return (
+          <div className="space-y-4">
+            {/* Quick Start Card */}
+            <Card className="bg-gradient-to-r from-blue-500 to-indigo-600 text-white">
+              <CardHeader className="pb-4">
+                <CardTitle className="flex items-center gap-2 text-white">
+                  <ScanLine className="w-5 h-5" />
+                  Quick Scan
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <p className="text-blue-100">
+                  Instantly scan documents with your camera or upload from your device
+                </p>
+                
+                {/* Action Buttons */}
+                <div className="grid grid-cols-2 gap-3">
+                  <Button 
+                    onClick={handleCameraClick}
+                    className="bg-white/10 hover:bg-white/20 text-white border-white/20 backdrop-blur-sm h-16 flex-col gap-2"
+                    variant="outline"
+                  >
+                    <Camera className="w-6 h-6" />
+                    <span className="text-sm">Camera Scan</span>
+                  </Button>
+                  
+                  <Button 
+                    onClick={handleFileUpload}
+                    className="bg-white/10 hover:bg-white/20 text-white border-white/20 backdrop-blur-sm h-16 flex-col gap-2"
+                    variant="outline"
+                  >
+                    <Upload className="w-6 h-6" />
+                    <span className="text-sm">Upload File</span>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Features Grid */}
+            <div className="grid grid-cols-2 gap-4">
+              <Card>
+                <CardContent className="p-4 text-center">
+                  <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <Zap className="w-6 h-6 text-green-600" />
+                  </div>
+                  <h3 className="font-medium text-gray-900 mb-1">Auto Enhance</h3>
+                  <p className="text-sm text-gray-500">Automatic brightness and contrast adjustment</p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="p-4 text-center">
+                  <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <ImageIcon className="w-6 h-6 text-purple-600" />
+                  </div>
+                  <h3 className="font-medium text-gray-900 mb-1">Multi-Format</h3>
+                  <p className="text-sm text-gray-500">Export as PDF, DOCX, XLSX, JPG, PNG</p>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Recent Scans */}
+            <Card>
+              <CardHeader className="pb-4">
+                <CardTitle className="text-lg">Recent Scans</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {recentScans.length === 0 ? (
+                  <div className="text-center py-8 text-gray-500">
+                    <ScanLine className="w-12 h-12 mx-auto mb-4 text-gray-300" />
+                    <p className="text-sm">No recent scans</p>
+                    <p className="text-xs text-gray-400 mt-1">Start scanning to see your documents here</p>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {recentScans.map((scan) => (
+                      <div key={scan.id} className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                        <div className="w-12 h-12 rounded-lg overflow-hidden">
+                          <img 
+                            src={scan.imageData} 
+                            alt={scan.name}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <h4 className="font-medium text-gray-900 truncate">{scan.name}</h4>
+                          <div className="flex items-center space-x-2 mt-1">
+                            <span className="text-xs text-gray-500">
+                              {scan.timestamp.toLocaleTimeString()}
+                            </span>
+                            <Badge variant="secondary" className="text-xs">
+                              {scan.settings.colorMode}
+                            </Badge>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Camera Scanner Dialog */}
+            <CameraScanner
+              isOpen={showCameraScanner}
+              onClose={() => setShowCameraScanner(false)}
+              onSave={handleScanSave}
+            />
+
+            {/* Hidden file input */}
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleFileChange}
+              className="hidden"
+            />
+          </div>
+        );
+      }
+    components/MyDocumentsTab.tsx: >
+      'use client';
+
+
+      import { useState, useEffect } from 'react';
+
+      import { Card, CardHeader, CardTitle, CardContent } from
+      '@/components/ui/card';
+
+      import { Button } from '@/components/ui/button';
+
+      import { Input } from '@/components/ui/input';
+
+      import { Badge } from '@/components/ui/badge';
+
+      import { useLoadAction } from '@uibakery/data';
+
+      import loadDocuments from '@/actions/loadDocuments';
+
+      import { 
+        FileText, 
+        Search, 
+        Filter, 
+        MoreVertical, 
+        Calendar,
+        Download,
+        Share,
+        Trash2
+      } from 'lucide-react';
+
+      import {
+        DropdownMenu,
+        DropdownMenuContent,
+        DropdownMenuItem,
+        DropdownMenuTrigger,
+      } from '@/components/ui/dropdown-menu';
+
+
+      export function MyDocumentsTab() {
+        const [documents, loading, error] = useLoadAction(loadDocuments, []);
+        const [searchQuery, setSearchQuery] = useState('');
+
+        const filteredDocuments = documents?.filter(doc =>
+          doc.title.toLowerCase().includes(searchQuery.toLowerCase())
+        ) || [];
+
+        return (
+          <div className="space-y-4">
+            {/* Search and Filter */}
+            <Card>
+              <CardContent className="p-4">
+                <div className="flex gap-3">
+                  <div className="relative flex-1">
+                    <Search className="w-4 h-4 absolute left-3 top-3 text-gray-400" />
+                    <Input
+                      placeholder="Search documents..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="pl-10"
+                    />
+                  </div>
+                  <Button variant="outline" size="sm" className="px-3">
+                    <Filter className="w-4 h-4" />
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Document Stats */}
+            <div className="grid grid-cols-3 gap-3">
+              <Card>
+                <CardContent className="p-4 text-center">
+                  <div className="text-2xl font-bold text-blue-600">{documents?.length || 0}</div>
+                  <div className="text-sm text-gray-500">Total Docs</div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-4 text-center">
+                  <div className="text-2xl font-bold text-green-600">
+                    {documents?.reduce((sum, doc) => sum + (doc.total_pages || 1), 0) || 0}
+                  </div>
+                  <div className="text-sm text-gray-500">Total Pages</div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-4 text-center">
+                  <div className="text-2xl font-bold text-purple-600">
+                    {Math.round((documents?.reduce((sum, doc) => sum + (doc.file_size || 0), 0) || 0) / 1024 / 1024 * 100) / 100}
+                  </div>
+                  <div className="text-sm text-gray-500">MB Used</div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Documents List */}
+            <div className="space-y-3">
+              {loading ? (
+                <Card>
+                  <CardContent className="p-6 text-center">
+                    <div className="animate-pulse">Loading documents...</div>
+                  </CardContent>
+                </Card>
+              ) : filteredDocuments.length === 0 ? (
+                <Card>
+                  <CardContent className="p-8 text-center">
+                    <FileText className="w-16 h-16 mx-auto mb-4 text-gray-300" />
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">No documents found</h3>
+                    <p className="text-gray-500 mb-4">
+                      {searchQuery ? 'Try adjusting your search' : 'Start scanning to create your first document'}
+                    </p>
+                    <Button className="bg-blue-600 hover:bg-blue-700">
+                      <FileText className="w-4 h-4 mr-2" />
+                      Scan Document
+                    </Button>
+                  </CardContent>
+                </Card>
+              ) : (
+                filteredDocuments.map((doc) => (
+                  <Card key={doc.id} className="hover:shadow-md transition-shadow">
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center space-x-3">
+                          <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                            <FileText className="w-6 h-6 text-blue-600" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <h3 className="font-medium text-gray-900 truncate">{doc.title}</h3>
+                            <div className="flex items-center space-x-4 mt-1">
+                              <span className="text-sm text-gray-500 flex items-center gap-1">
+                                <Calendar className="w-3 h-3" />
+                                {new Date(doc.created_at).toLocaleDateString()}
+                              </span>
+                              <Badge variant="secondary" className="text-xs">
+                                {doc.total_pages} page{doc.total_pages !== 1 ? 's' : ''}
+                              </Badge>
+                              <Badge variant="outline" className="text-xs">
+                                {doc.file_type.toUpperCase()}
+                              </Badge>
+                            </div>
+                          </div>
+                        </div>
+                        
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                              <MoreVertical className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem>
+                              <Download className="w-4 h-4 mr-2" />
+                              Download
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                              <Share className="w-4 h-4 mr-2" />
+                              Share
+                            </DropdownMenuItem>
+                            <DropdownMenuItem className="text-red-600">
+                              <Trash2 className="w-4 h-4 mr-2" />
+                              Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))
+              )}
+            </div>
+          </div>
+        );
+      }
+    components/SettingsTab.tsx: >
+      'use client';
+
+
+      import { useState } from 'react';
+
+      import { Card, CardHeader, CardTitle, CardContent } from
+      '@/components/ui/card';
+
+      import { Button } from '@/components/ui/button';
+
+      import { Switch } from '@/components/ui/switch';
+
+      import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue }
+      from '@/components/ui/select';
+
+      import { Slider } from '@/components/ui/slider';
+
+      import { Badge } from '@/components/ui/badge';
+
+      import { 
+        Bell, 
+        Camera, 
+        Download, 
+        Palette, 
+        Shield, 
+        Zap, 
+        Crown,
+        Settings as SettingsIcon,
+        HardDrive
+      } from 'lucide-react';
+
+
+      export function SettingsTab() {
+        const [settings, setSettings] = useState({
+          autoEnhance: true,
+          saveOriginal: true,
+          notifications: true,
+          defaultFormat: 'pdf',
+          imageQuality: [85],
+          autoUploadCloud: false,
+          darkMode: false,
+          cameraPermission: true,
+          storagePermission: true,
+        });
+
+        const updateSetting = (key: string, value: any) => {
+          setSettings(prev => ({ ...prev, [key]: value }));
+        };
+
+        return (
+          <div className="space-y-4">
+            {/* Premium Status */}
+            <Card className="bg-gradient-to-r from-amber-400 to-orange-500 text-white">
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-3">
+                    <Crown className="w-6 h-6" />
+                    <div>
+                      <h3 className="font-semibold">Premium Plan</h3>
+                      <p className="text-sm text-amber-100">Unlimited scans & features</p>
+                    </div>
+                  </div>
+                  <Badge variant="secondary" className="bg-white/20 text-white border-white/20">
+                    Active
+                  </Badge>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Scan Settings */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <Camera className="w-5 h-5" />
+                  Scan Settings
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h4 className="font-medium">Auto Enhancement</h4>
+                    <p className="text-sm text-gray-500">Automatically adjust brightness and contrast</p>
+                  </div>
+                  <Switch
+                    checked={settings.autoEnhance}
+                    onCheckedChange={(value) => updateSetting('autoEnhance', value)}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h4 className="font-medium">Save Original</h4>
+                    <p className="text-sm text-gray-500">Keep original image alongside processed version</p>
+                  </div>
+                  <Switch
+                    checked={settings.saveOriginal}
+                    onCheckedChange={(value) => updateSetting('saveOriginal', value)}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <h4 className="font-medium">Default Export Format</h4>
+                  </div>
+                  <Select value={settings.defaultFormat} onValueChange={(value) => updateSetting('defaultFormat', value)}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="pdf">PDF</SelectItem>
+                      <SelectItem value="jpg">JPG</SelectItem>
+                      <SelectItem value="png">PNG</SelectItem>
+                      <SelectItem value="docx">DOCX</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h4 className="font-medium">Image Quality</h4>
+                    <span className="text-sm text-gray-500">{settings.imageQuality[0]}%</span>
+                  </div>
+                  <Slider
+                    value={settings.imageQuality}
+                    onValueChange={(value) => updateSetting('imageQuality', value)}
+                    max={100}
+                    min={50}
+                    step={5}
+                    className="w-full"
+                  />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Cloud & Sync */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <Download className="w-5 h-5" />
+                  Cloud & Sync
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h4 className="font-medium">Auto Upload to Cloud</h4>
+                    <p className="text-sm text-gray-500">Automatically backup scans to cloud storage</p>
+                  </div>
+                  <Switch
+                    checked={settings.autoUploadCloud}
+                    onCheckedChange={(value) => updateSetting('autoUploadCloud', value)}
+                  />
+                </div>
+
+                <Button variant="outline" className="w-full">
+                  <Download className="w-4 h-4 mr-2" />
+                  Connect Cloud Storage
+                </Button>
+              </CardContent>
+            </Card>
+
+            {/* Permissions */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <Shield className="w-5 h-5" />
+                  Permissions
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                      <Camera className="w-5 h-5 text-blue-600" />
+                    </div>
+                    <div>
+                      <h4 className="font-medium">Camera Access</h4>
+                      <p className="text-sm text-gray-500">Required for document scanning</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Switch
+                      checked={settings.cameraPermission}
+                      onCheckedChange={(value) => updateSetting('cameraPermission', value)}
+                    />
+                    <Badge variant="secondary" className="bg-green-100 text-green-800">
+                      Enabled
+                    </Badge>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                      <HardDrive className="w-5 h-5 text-purple-600" />
+                    </div>
+                    <div>
+                      <h4 className="font-medium">Storage Access</h4>
+                      <p className="text-sm text-gray-500">Save and retrieve documents locally</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Switch
+                      checked={settings.storagePermission}
+                      onCheckedChange={(value) => updateSetting('storagePermission', value)}
+                    />
+                    <Badge variant="secondary" className="bg-green-100 text-green-800">
+                      Enabled
+                    </Badge>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* App Preferences */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <SettingsIcon className="w-5 h-5" />
+                  App Preferences
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h4 className="font-medium">Push Notifications</h4>
+                    <p className="text-sm text-gray-500">Get notified about scan completions</p>
+                  </div>
+                  <Switch
+                    checked={settings.notifications}
+                    onCheckedChange={(value) => updateSetting('notifications', value)}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h4 className="font-medium">Dark Mode</h4>
+                    <p className="text-sm text-gray-500">Use dark theme throughout the app</p>
+                  </div>
+                  <Switch
+                    checked={settings.darkMode}
+                    onCheckedChange={(value) => updateSetting('darkMode', value)}
+                  />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Save Button */}
+            <Button className="w-full bg-blue-600 hover:bg-blue-700">
+              <SettingsIcon className="w-4 h-4 mr-2" />
+              Save Settings
+            </Button>
+          </div>
+        );
+      }
+    components/AboutTab.tsx: >
+      'use client';
+
+
+      import { Card, CardHeader, CardTitle, CardContent } from
+      '@/components/ui/card';
+
+      import { Button } from '@/components/ui/button';
+
+      import { Separator } from '@/components/ui/separator';
+
+      import { Badge } from '@/components/ui/badge';
+
+      import { 
+        FileText, 
+        Star, 
+        Shield, 
+        Mail, 
+        ExternalLink,
+        Heart,
+        Users,
+        Globe
+      } from 'lucide-react';
+
+
+      export function AboutTab() {
+        return (
+          <div className="space-y-4">
+            {/* App Info */}
+            <Card>
+              <CardContent className="p-6 text-center">
+                <div className="w-16 h-16 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <FileText className="w-8 h-8 text-white" />
+                </div>
+                <h2 className="text-2xl font-bold text-gray-900 mb-2">Scan AnyDoc Pro</h2>
+                <p className="text-gray-500 mb-4">Professional Document Scanner</p>
+                <Badge variant="secondary" className="bg-green-100 text-green-800">
+                  Version 2.1.0
+                </Badge>
+              </CardContent>
+            </Card>
+
+            {/* Features Overview */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">Key Features</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="flex items-center space-x-3">
+                  <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                    <FileText className="w-4 h-4 text-blue-600" />
+                  </div>
+                  <div>
+                    <h4 className="font-medium">Advanced Scanning</h4>
+                    <p className="text-sm text-gray-500">AI-powered document detection and enhancement</p>
+                  </div>
+                </div>
+                
+                <div className="flex items-center space-x-3">
+                  <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                    <Shield className="w-4 h-4 text-green-600" />
+                  </div>
+                  <div>
+                    <h4 className="font-medium">Digital Signatures</h4>
+                    <p className="text-sm text-gray-500">Create and apply secure digital signatures</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center space-x-3">
+                  <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
+                    <Globe className="w-4 h-4 text-purple-600" />
+                  </div>
+                  <div>
+                    <h4 className="font-medium">Multi-format Export</h4>
+                    <p className="text-sm text-gray-500">Export to PDF, DOCX, XLSX, and image formats</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center space-x-3">
+                  <div className="w-8 h-8 bg-amber-100 rounded-full flex items-center justify-center">
+                    <Users className="w-4 h-4 text-amber-600" />
+                  </div>
+                  <div>
+                    <h4 className="font-medium">Easy Sharing</h4>
+                    <p className="text-sm text-gray-500">Share via email, social media, or cloud storage</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* App Stats */}
+            <div className="grid grid-cols-2 gap-4">
+              <Card>
+                <CardContent className="p-4 text-center">
+                  <div className="text-2xl font-bold text-blue-600 mb-1">1M+</div>
+                  <div className="text-sm text-gray-500">Downloads</div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-4 text-center">
+                  <div className="flex items-center justify-center gap-1 mb-1">
+                    <span className="text-2xl font-bold text-amber-500">4.8</span>
+                    <Star className="w-5 h-5 text-amber-400 fill-current" />
+                  </div>
+                  <div className="text-sm text-gray-500">App Rating</div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Actions */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">Support & Feedback</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <Button variant="outline" className="w-full justify-start">
+                  <Star className="w-4 h-4 mr-3" />
+                  Rate App
+                  <ExternalLink className="w-4 h-4 ml-auto" />
+                </Button>
+                
+                <Button variant="outline" className="w-full justify-start">
+                  <Heart className="w-4 h-4 mr-3" />
+                  Share with Friends
+                  <ExternalLink className="w-4 h-4 ml-auto" />
+                </Button>
+
+                <Button variant="outline" className="w-full justify-start">
+                  <Mail className="w-4 h-4 mr-3" />
+                  Contact Support
+                  <ExternalLink className="w-4 h-4 ml-auto" />
+                </Button>
+              </CardContent>
+            </Card>
+
+            {/* Legal */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">Legal</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <Button variant="ghost" className="w-full justify-start p-0 h-auto">
+                  <div className="text-left">
+                    <h4 className="font-medium">Terms of Service</h4>
+                    <p className="text-sm text-gray-500">Last updated: March 2024</p>
+                  </div>
+                  <ExternalLink className="w-4 h-4 ml-auto" />
+                </Button>
+
+                <Separator />
+
+                <Button variant="ghost" className="w-full justify-start p-0 h-auto">
+                  <div className="text-left">
+                    <h4 className="font-medium">Privacy Policy</h4>
+                    <p className="text-sm text-gray-500">Learn how we protect your data</p>
+                  </div>
+                  <ExternalLink className="w-4 h-4 ml-auto" />
+                </Button>
+
+                <Separator />
+
+                <Button variant="ghost" className="w-full justify-start p-0 h-auto">
+                  <div className="text-left">
+                    <h4 className="font-medium">Open Source Licenses</h4>
+                    <p className="text-sm text-gray-500">Third-party software acknowledgments</p>
+                  </div>
+                  <ExternalLink className="w-4 h-4 ml-auto" />
+                </Button>
+              </CardContent>
+            </Card>
+
+            {/* Footer */}
+            <div className="text-center py-4 text-sm text-gray-500">
+              <p>Made with ❤️ for document scanning</p>
+              <p className="mt-1">© 2024 Scan AnyDoc Pro. All rights reserved.</p>
+            </div>
+          </div>
+        );
+      }
+    migrations/applied.txt: |
+      Applied migrations:
+      1725360647_create_document_tables at 2025-09-03T11:35:16.878Z
+    components/CameraScanner.tsx: >
+      'use client';
+
+
+      import { useState, useRef, useCallback, useEffect } from 'react';
+
+      import { Card, CardHeader, CardTitle, CardContent } from
+      '@/components/ui/card';
+
+      import { Button } from '@/components/ui/button';
+
+      import { Slider } from '@/components/ui/slider';
+
+      import { Badge } from '@/components/ui/badge';
+
+      import { Dialog, DialogContent, DialogHeader, DialogTitle } from
+      '@/components/ui/dialog';
+
+      import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue }
+      from '@/components/ui/select';
+
+      import { useToast } from '@/hooks/use-toast';
+
+      import { 
+        Camera, 
+        X, 
+        Check, 
+        RotateCw, 
+        Crop,
+        Sun,
+        Palette,
+        Download,
+        Save,
+        Undo,
+        RefreshCw
+      } from 'lucide-react';
+
+
+      interface CameraScannerProps {
+        isOpen: boolean;
+        onClose: () => void;
+        onSave?: (imageData: string, settings: any) => void;
+      }
+
+
+      export function CameraScanner({ isOpen, onClose, onSave }:
+      CameraScannerProps) {
+        const [capturedImage, setCapturedImage] = useState<string | null>(null);
+        const [isProcessing, setIsProcessing] = useState(false);
+        const [brightness, setBrightness] = useState([0]);
+        const [colorMode, setColorMode] = useState('original');
+        const [showCamera, setShowCamera] = useState(true);
+        const cameraRef = useRef<any>(null);
+        const canvasRef = useRef<HTMLCanvasElement>(null);
+        const { toast } = useToast();
+
+        const colorModes = [
+          { value: 'original', label: 'Original' },
+          { value: 'color', label: 'Color Enhanced' },
+          { value: 'sharp_black', label: 'Sharp Black & White' },
+          { value: 'ocv_black', label: 'OCV Black & White' },
+        ];
+
+        const handleTakePhoto = useCallback(async () => {
+          try {
+            setIsProcessing(true);
+            
+            // Simulate camera photo capture
+            // In real implementation, this would use react-camera-pro or native camera API
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Create a sample document-like image for demo
+            canvas.width = 800;
+            canvas.height = 1000;
+            
+            if (ctx) {
+              // Create a white document background
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              
+              // Add some sample text content
+              ctx.fillStyle = '#333333';
+              ctx.font = '20px Arial';
+              ctx.fillText('Sample Document Content', 50, 100);
+              ctx.fillText('This is a scanned document', 50, 140);
+              ctx.fillText('Ready for processing...', 50, 180);
+              
+              // Add a border to make it look like a document
+              ctx.strokeStyle = '#cccccc';
+              ctx.lineWidth = 2;
+              ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+              
+              const imageData = canvas.toDataURL('image/jpeg', 0.9);
+              setCapturedImage(imageData);
+              setShowCamera(false);
+            }
+            
+            toast({
+              title: 'Photo captured!',
+              description: 'Document captured successfully. You can now edit it.',
+            });
+          } catch (error) {
+            toast({
+              title: 'Camera Error',
+              description: 'Failed to capture photo. Please try again.',
+              variant: 'destructive',
+            });
+          } finally {
+            setIsProcessing(false);
+          }
+        }, [toast]);
+
+        const applyImageProcessing = useCallback(() => {
+          if (!capturedImage || !canvasRef.current) return;
+
+          const canvas = canvasRef.current;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+
+          const img = new Image();
+          img.onload = () => {
+            canvas.width = img.width;
+            canvas.height = img.height;
+            
+            // Apply brightness
+            ctx.filter = `brightness(${100 + brightness[0]}%)`;
+            
+            // Apply color mode
+            switch (colorMode) {
+              case 'color':
+                ctx.filter += ' saturate(120%) contrast(110%)';
+                break;
+              case 'sharp_black':
+                ctx.filter += ' grayscale(100%) contrast(150%)';
+                break;
+              case 'ocv_black':
+                ctx.filter += ' grayscale(100%) contrast(200%) brightness(110%)';
+                break;
+              default:
+                // original - no additional filters
+                break;
+            }
+            
+            ctx.drawImage(img, 0, 0);
+          };
+          img.src = capturedImage;
+        }, [capturedImage, brightness, colorMode]);
+
+        const handleSave = useCallback(() => {
+          if (!capturedImage) return;
+
+          const processedImageData = canvasRef.current?.toDataURL('image/jpeg', 0.9) || capturedImage;
+          const settings = {
+            brightness: brightness[0],
+            colorMode,
+            timestamp: new Date().toISOString(),
+          };
+
+          onSave?.(processedImageData, settings);
+          toast({
+            title: 'Document saved!',
+            description: 'Your scanned document has been saved successfully.',
+          });
+          handleClose();
+        }, [capturedImage, brightness, colorMode, onSave, toast]);
+
+        const handleClose = useCallback(() => {
+          setCapturedImage(null);
+          setShowCamera(true);
+          setBrightness([0]);
+          setColorMode('original');
+          onClose();
+        }, [onClose]);
+
+        const retakePhoto = useCallback(() => {
+          setCapturedImage(null);
+          setShowCamera(true);
+          setBrightness([0]);
+          setColorMode('original');
+        }, []);
+
+        // Apply processing whenever settings change
+        useEffect(() => {
+          if (capturedImage) {
+            const timer = setTimeout(applyImageProcessing, 100);
+            return () => clearTimeout(timer);
+          }
+        }, [capturedImage, brightness, colorMode, applyImageProcessing]);
+
+        return (
+          <Dialog open={isOpen} onOpenChange={handleClose}>
+            <DialogContent className="max-w-full max-h-full m-0 p-0 w-screen h-screen">
+              <div className="flex flex-col h-full">
+                {/* Header */}
+                <DialogHeader className="flex-row items-center justify-between p-4 border-b bg-white">
+                  <DialogTitle className="flex items-center gap-2">
+                    <Camera className="w-5 h-5" />
+                    {capturedImage ? 'Edit Document' : 'Scan Document'}
+                  </DialogTitle>
+                  <Button variant="ghost" size="sm" onClick={handleClose}>
+                    <X className="w-4 h-4" />
+                  </Button>
+                </DialogHeader>
+
+                {/* Camera/Image View */}
+                <div className="flex-1 relative bg-gray-900 flex items-center justify-center">
+                  {showCamera && !capturedImage ? (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <div className="text-center text-white">
+                        <Camera className="w-16 h-16 mx-auto mb-4" />
+                        <p className="text-lg mb-2">Camera View</p>
+                        <p className="text-sm text-gray-300">Position document in frame</p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center p-4">
+                      <div className="relative max-w-full max-h-full">
+                        <img 
+                          src={capturedImage || ''} 
+                          alt="Captured document" 
+                          className="max-w-full max-h-full object-contain"
+                        />
+                        <canvas
+                          ref={canvasRef}
+                          className="absolute inset-0 max-w-full max-h-full object-contain"
+                          style={{ display: 'none' }}
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Controls */}
+                {!capturedImage ? (
+                  /* Camera Controls */
+                  <div className="p-4 bg-white border-t">
+                    <div className="flex justify-center">
+                      <Button
+                        onClick={handleTakePhoto}
+                        disabled={isProcessing}
+                        className="w-16 h-16 rounded-full bg-white border-4 border-blue-600 hover:bg-gray-50"
+                        variant="outline"
+                      >
+                        {isProcessing ? (
+                          <RefreshCw className="w-6 h-6 animate-spin text-blue-600" />
+                        ) : (
+                          <div className="w-12 h-12 bg-blue-600 rounded-full" />
+                        )}
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  /* Edit Controls */
+                  <div className="p-4 bg-white border-t space-y-4">
+                    {/* Brightness Control */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <Sun className="w-4 h-4" />
+                          <span className="text-sm font-medium">Brightness</span>
+                        </div>
+                        <span className="text-sm text-gray-500">{brightness[0]}%</span>
+                      </div>
+                      <Slider
+                        value={brightness}
+                        onValueChange={setBrightness}
+                        min={-50}
+                        max={50}
+                        step={5}
+                        className="w-full"
+                      />
+                    </div>
+
+                    {/* Color Mode */}
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2">
+                        <Palette className="w-4 h-4" />
+                        <span className="text-sm font-medium">Color Mode</span>
+                      </div>
+                      <Select value={colorMode} onValueChange={setColorMode}>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {colorModes.map((mode) => (
+                            <SelectItem key={mode.value} value={mode.value}>
+                              {mode.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    {/* Action Buttons */}
+                    <div className="flex gap-3 pt-2">
+                      <Button variant="outline" onClick={retakePhoto} className="flex-1">
+                        <Undo className="w-4 h-4 mr-2" />
+                        Retake
+                      </Button>
+                      <Button onClick={handleSave} className="flex-1 bg-blue-600 hover:bg-blue-700">
+                        <Save className="w-4 h-4 mr-2" />
+                        Save Document
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </DialogContent>
+          </Dialog>
+        );
+      }
+    components/DocumentEditor.tsx: >
+      'use client';
+
+
+      import { useState, useRef, useCallback, useEffect } from 'react';
+
+      import { Card, CardHeader, CardTitle, CardContent } from
+      '@/components/ui/card';
+
+      import { Button } from '@/components/ui/button';
+
+      import { Slider } from '@/components/ui/slider';
+
+      import { Dialog, DialogContent, DialogHeader, DialogTitle } from
+      '@/components/ui/dialog';
+
+      import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue }
+      from '@/components/ui/select';
+
+      import { useToast } from '@/hooks/use-toast';
+
+      import { 
+        Crop,
+        RotateCw,
+        Move,
+        ZoomIn,
+        ZoomOut,
+        X,
+        Check,
+        Undo,
+        RefreshCw
+      } from 'lucide-react';
+
+
+      interface DocumentEditorProps {
+        isOpen: boolean;
+        onClose: () => void;
+        imageData: string;
+        onSave?: (editedImageData: string) => void;
+      }
+
+
+      export function DocumentEditor({ isOpen, onClose, imageData, onSave }:
+      DocumentEditorProps) {
+        const [scale, setScale] = useState([100]);
+        const [rotation, setRotation] = useState(0);
+        const [cropMode, setCropMode] = useState(false);
+        const [cropArea, setCropArea] = useState({ x: 0, y: 0, width: 100, height: 100 });
+        const canvasRef = useRef<HTMLCanvasElement>(null);
+        const imageRef = useRef<HTMLImageElement>(null);
+        const { toast } = useToast();
+
+        const pageSizes = [
+          { value: 'auto', label: 'Auto Detect' },
+          { value: 'a4', label: 'A4 (210×297mm)' },
+          { value: 'letter', label: 'Letter (8.5×11")' },
+          { value: 'legal', label: 'Legal (8.5×14")' },
+          { value: 'custom', label: 'Custom Size' },
+        ];
+
+        const applyTransformations = useCallback(() => {
+          if (!imageData || !canvasRef.current) return;
+
+          const canvas = canvasRef.current;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+
+          const img = new Image();
+          img.onload = () => {
+            const scaleFactor = scale[0] / 100;
+            canvas.width = img.width * scaleFactor;
+            canvas.height = img.height * scaleFactor;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.save();
+
+            // Apply rotation
+            if (rotation !== 0) {
+              ctx.translate(canvas.width / 2, canvas.height / 2);
+              ctx.rotate((rotation * Math.PI) / 180);
+              ctx.translate(-canvas.width / 2, -canvas.height / 2);
+            }
+
+            // Draw scaled image
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            ctx.restore();
+          };
+          img.src = imageData;
+        }, [imageData, scale, rotation]);
+
+        useEffect(() => {
+          applyTransformations();
+        }, [applyTransformations]);
+
+        const handleRotate = () => {
+          setRotation(prev => (prev + 90) % 360);
+        };
+
+        const handleCrop = () => {
+          setCropMode(!cropMode);
+        };
+
+        const handleSave = () => {
+          if (!canvasRef.current) return;
+
+          const editedImageData = canvasRef.current.toDataURL('image/jpeg', 0.9);
+          onSave?.(editedImageData);
+          
+          toast({
+            title: 'Document edited!',
+            description: 'Your changes have been saved successfully.',
+          });
+          
+          onClose();
+        };
+
+        const handleReset = () => {
+          setScale([100]);
+          setRotation(0);
+          setCropMode(false);
+          setCropArea({ x: 0, y: 0, width: 100, height: 100 });
+        };
+
+        return (
+          <Dialog open={isOpen} onOpenChange={onClose}>
+            <DialogContent className="max-w-full max-h-full m-0 p-0 w-screen h-screen">
+              <div className="flex flex-col h-full">
+                {/* Header */}
+                <DialogHeader className="flex-row items-center justify-between p-4 border-b bg-white">
+                  <DialogTitle className="flex items-center gap-2">
+                    <Crop className="w-5 h-5" />
+                    Edit Document
+                  </DialogTitle>
+                  <Button variant="ghost" size="sm" onClick={onClose}>
+                    <X className="w-4 h-4" />
+                  </Button>
+                </DialogHeader>
+
+                {/* Image Editor */}
+                <div className="flex-1 relative bg-gray-100 overflow-auto">
+                  <div className="p-4 flex items-center justify-center min-h-full">
+                    <div className="relative">
+                      <img
+                        ref={imageRef}
+                        src={imageData}
+                        alt="Document to edit"
+                        className="max-w-full max-h-full"
+                        style={{
+                          transform: `scale(${scale[0] / 100}) rotate(${rotation}deg)`,
+                          transition: 'transform 0.2s ease',
+                        }}
+                      />
+                      
+                      {cropMode && (
+                        <div className="absolute inset-0 border-2 border-dashed border-blue-500 bg-blue-500/10">
+                          <div className="absolute top-2 left-2 bg-blue-600 text-white px-2 py-1 text-xs rounded">
+                            Crop Area
+                          </div>
+                        </div>
+                      )}
+                      
+                      <canvas
+                        ref={canvasRef}
+                        className="hidden"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Edit Controls */}
+                <div className="p-4 bg-white border-t space-y-4 max-h-64 overflow-y-auto">
+                  {/* Size/Scale Control */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <ZoomIn className="w-4 h-4" />
+                        <span className="text-sm font-medium">Size</span>
+                      </div>
+                      <span className="text-sm text-gray-500">{scale[0]}%</span>
+                    </div>
+                    <Slider
+                      value={scale}
+                      onValueChange={setScale}
+                      min={25}
+                      max={200}
+                      step={5}
+                      className="w-full"
+                    />
+                  </div>
+
+                  {/* Quick Action Buttons */}
+                  <div className="grid grid-cols-3 gap-2">
+                    <Button variant="outline" size="sm" onClick={handleRotate}>
+                      <RotateCw className="w-4 h-4 mr-2" />
+                      Rotate
+                    </Button>
+                    
+                    <Button 
+                      variant={cropMode ? "default" : "outline"} 
+                      size="sm" 
+                      onClick={handleCrop}
+                    >
+                      <Crop className="w-4 h-4 mr-2" />
+                      Crop
+                    </Button>
+                    
+                    <Button variant="outline" size="sm" onClick={handleReset}>
+                      <RefreshCw className="w-4 h-4 mr-2" />
+                      Reset
+                    </Button>
+                  </div>
+
+                  {/* Page Size */}
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <Move className="w-4 h-4" />
+                      <span className="text-sm font-medium">Page Size</span>
+                    </div>
+                    <Select defaultValue="auto">
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {pageSizes.map((size) => (
+                          <SelectItem key={size.value} value={size.value}>
+                            {size.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* Action Buttons */}
+                  <div className="flex gap-3 pt-2">
+                    <Button variant="outline" onClick={onClose} className="flex-1">
+                      Cancel
+                    </Button>
+                    <Button onClick={handleSave} className="flex-1 bg-blue-600 hover:bg-blue-700">
+                      <Check className="w-4 h-4 mr-2" />
+                      Apply Changes
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+        );
+      }
+  data: '{{ module.data }}'
+  __UIBAKERY__RESPONSIVE__SHOW__CONDITION__CODE__:
+    - xl
+    - xs
+  fileSystemCompiled: >
+    <script src="assets/tailwind.js"></script>
+
+    <link rel="stylesheet" href="assets/tailwind.css" />
+
+    <style></style>
+
+
+    <div class="root"></div>
+
+
+    <script>
+     window['UIB_MODULES_TO_LOAD_UIB_PROD_BUILD_COMPONENT_ID_MOCK.id']=["react", "react-dom", "react-dom/client", "react/jsx-dev-runtime", "react-hook-form", "lucide-react", "@radix-ui/react-tabs", "class-variance-authority", "clsx", "@radix-ui/react-toast", "tailwind-merge", "@radix-ui/react-icons", "@radix-ui/react-slot", "@radix-ui/react-separator", "@radix-ui/react-switch", "@radix-ui/react-select", "@radix-ui/react-slider", "@radix-ui/react-dropdown-menu", "@radix-ui/react-dialog"];
+    </script>
+
+    <script id="UIB_script_UIB_PROD_BUILD_COMPONENT_ID_MOCK.id.js">(()=>{var
+    zt=Object.create;var he=Object.defineProperty;var
+    Gt=Object.getOwnPropertyDescriptor;var Qt=Object.getOwnPropertyNames;var
+    Xt=Object.getPrototypeOf,qt=Object.prototype.hasOwnProperty;var r=(e=>typeof
+    require<"u"?require:typeof Proxy<"u"?new Proxy(e,{get:(t,a)=>(typeof
+    require<"u"?require:t)[a]}):e)(function(e){if(typeof require<"u")return
+    require.apply(this,arguments);throw Error('Dynamic require of "'+e+'" is not
+    supported')});var v=(e,t)=>()=>(e&&(t=e(e=0)),t);var Zt=(e,t)=>{for(var a in
+    t)he(e,a,{get:t[a],enumerable:!0})},qe=(e,t,a,o)=>{if(t&&typeof
+    t=="object"||typeof t=="function")for(let m of
+    Qt(t))!qt.call(e,m)&&m!==a&&he(e,m,{get:()=>t[m],enumerable:!(o=Gt(t,m))||o.enumerable});return
+    e};var
+    b=(e,t,a)=>(a=e!=null?zt(Xt(e)):{},qe(t||!e||!e.__esModule?he(a,"default",{value:e,enumerable:!0}):a,e)),Kt=e=>qe(he({},"__esModule",{value:!0}),e);var
+    n,h,s=v(()=>{n=window.UB_CUSTOM_REACT_APP_BUS["UIB_PROD_BUILD_COMPONENT_ID_MOCK.id"].bus,h=n.customConsole});function
+    i(...e){return(0,Ke.twMerge)((0,Ze.clsx)(e))}var
+    Ze,Ke,B=v(()=>{s();Ze=r("clsx"),Ke=r("tailwind-merge")});var
+    X,j,Ye,Ee,ee,te,$e=v(()=>{"use
+    client";s();X=b(r("react")),j=b(r("@radix-ui/react-tabs"));B();Ye=j.Root,Ee=X.forwardRef(({className:e,...t},a)=>X.createElement(j.List,{ref:a,className:i("inline-flex
+    h-9 items-center justify-center rounded-lg bg-muted p-1
+    text-muted-foreground",e),...t}));Ee.displayName=j.List.displayName;ee=X.forwardRef(({className:e,...t},a)=>X.createElement(j.Trigger,{ref:a,className:i("inline-flex
+    items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm
+    font-medium ring-offset-background transition-all focus-visible:outline-none
+    focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2
+    disabled:pointer-events-none disabled:opacity-50
+    data-[state=active]:bg-background data-[state=active]:text-foreground
+    data-[state=active]:shadow",e),...t}));ee.displayName=j.Trigger.displayName;te=X.forwardRef(({className:e,...t},a)=>X.createElement(j.Content,{ref:a,className:i("mt-2
+    ring-offset-background focus-visible:outline-none focus-visible:ring-2
+    focus-visible:ring-ring
+    focus-visible:ring-offset-2",e),...t}));te.displayName=j.Content.displayName});function
+    O({className:e,variant:t,...a}){return
+    Je.createElement("div",{className:i(Yt({variant:t}),e),...a})}var
+    Je,et,Yt,ae=v(()=>{s();Je=b(r("react")),et=r("class-variance-authority");B();Yt=(0,et.cva)("inline-flex
+    items-center rounded-md border px-2.5 py-0.5 text-xs font-semibold
+    transition-colors focus:outline-none focus:ring-2 focus:ring-ring
+    focus:ring-offset-2",{variants:{variant:{default:"border-transparent
+    bg-primary text-primary-foreground shadow
+    hover:bg-primary/80",secondary:"border-transparent bg-secondary
+    text-secondary-foreground
+    hover:bg-secondary/80",destructive:"border-transparent bg-destructive
+    text-destructive-foreground shadow
+    hover:bg-destructive/80",outline:"text-foreground"}},defaultVariants:{variant:"default"}})});function
+    ea(){return Ie=(Ie+1)%Number.MAX_SAFE_INTEGER,Ie.toString()}function
+    ne(e){Ne=ta(Ne,e),xe.forEach(t=>{t(Ne)})}function aa({...e}){let
+    t=ea(),a=m=>ne({type:"UPDATE_TOAST",toast:{...m,id:t}}),o=()=>ne({type:"DISMISS_TOAST",toastId:t});return
+    ne({type:"ADD_TOAST",toast:{...e,id:t,open:!0,onOpenChange:m=>{m||o()}}}),{id:t,dismiss:o,update:a}}function
+    oe(){let[e,t]=ye.useState(Ne);return ye.useEffect(()=>(xe.push(t),()=>{let
+    a=xe.indexOf(t);a>-1&&xe.splice(a,1)}),[e]),{...e,toast:aa,dismiss:a=>ne({type:"DISMISS_TOAST",toastId:a})}}var
+    ye,$t,Jt,Ie,Ae,tt,ta,xe,Ne,be=v(()=>{"use
+    client";s();ye=b(r("react")),$t=1,Jt=1e6,Ie=0;Ae=new
+    Map,tt=e=>{if(Ae.has(e))return;let
+    t=setTimeout(()=>{Ae.delete(e),ne({type:"REMOVE_TOAST",toastId:e})},Jt);Ae.set(e,t)},ta=(e,t)=>{switch(t.type){case"ADD_TOAST":return{...e,toasts:[t.toast,...e.toasts].slice(0,$t)};case"UPDATE_TOAST":return{...e,toasts:e.toasts.map(a=>a.id===t.toast.id?{...a,...t.toast}:a)};case"DISMISS_TOAST":{let{toastId:a}=t;return
+    a?tt(a):e.toasts.forEach(o=>{tt(o.id)}),{...e,toasts:e.toasts.map(o=>o.id===a||a===void
+    0?{...o,open:!1}:o)}}case"REMOVE_TOAST":return t.toastId===void
+    0?{...e,toasts:[]}:{...e,toasts:e.toasts.filter(a=>a.id!==t.toastId)}}},xe=[],Ne={toasts:[]}});var
+    D,C,at,ot,it,ke,oa,Le,ia,Be,Oe,_e,st=v(()=>{s();D=b(r("react")),C=b(r("@radix-ui/react-toast")),at=r("class-variance-authority");B();ot=r("@radix-ui/react-icons"),it=C.Provider,ke=D.forwardRef(({className:e,...t},a)=>D.createElement(C.Viewport,{ref:a,className:i("fixed
+    top-0 z-[100] flex max-h-screen w-full flex-col-reverse p-4 sm:bottom-0
+    sm:right-0 sm:top-auto sm:flex-col
+    md:max-w-[420px]",e),...t}));ke.displayName=C.Viewport.displayName;oa=(0,at.cva)("group
+    pointer-events-auto relative flex w-full items-center justify-between
+    space-x-2 overflow-hidden rounded-md border p-4 pr-6 shadow-lg
+    transition-all data-[swipe=cancel]:translate-x-0
+    data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)]
+    data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)]
+    data-[swipe=move]:transition-none data-[state=open]:animate-in
+    data-[state=closed]:animate-out data-[swipe=end]:animate-out
+    data-[state=closed]:fade-out-80 data-[state=closed]:slide-out-to-right-full
+    data-[state=open]:slide-in-from-top-full
+    data-[state=open]:sm:slide-in-from-bottom-full",{variants:{variant:{default:"border
+    bg-background text-foreground",destructive:"destructive group
+    border-destructive bg-destructive
+    text-destructive-foreground"}},defaultVariants:{variant:"default"}}),Le=D.forwardRef(({className:e,variant:t,...a},o)=>D.createElement(C.Root,{ref:o,className:i(oa({variant:t}),e),...a}));Le.displayName=C.Root.displayName;ia=D.forwardRef(({className:e,...t},a)=>D.createElement(C.Action,{ref:a,className:i("inline-flex
+    h-8 shrink-0 items-center justify-center rounded-md border bg-transparent
+    px-3 text-sm font-medium transition-colors hover:bg-secondary
+    focus:outline-none focus:ring-1 focus:ring-ring disabled:pointer-events-none
+    disabled:opacity-50 group-[.destructive]:border-muted/40
+    group-[.destructive]:hover:border-destructive/30
+    group-[.destructive]:hover:bg-destructive
+    group-[.destructive]:hover:text-destructive-foreground
+    group-[.destructive]:focus:ring-destructive",e),...t}));ia.displayName=C.Action.displayName;Be=D.forwardRef(({className:e,...t},a)=>D.createElement(C.Close,{ref:a,className:i("absolute
+    right-1 top-1 rounded-md p-1 text-foreground/50 opacity-0 transition-opacity
+    hover:text-foreground focus:opacity-100 focus:outline-none focus:ring-1
+    group-hover:opacity-100 group-[.destructive]:text-red-300
+    group-[.destructive]:hover:text-red-50
+    group-[.destructive]:focus:ring-red-400
+    group-[.destructive]:focus:ring-offset-red-600",e),"toast-close":"",...t},D.createElement(ot.Cross2Icon,{className:"h-4
+    w-4"})));Be.displayName=C.Close.displayName;Oe=D.forwardRef(({className:e,...t},a)=>D.createElement(C.Title,{ref:a,className:i("text-sm
+    font-semibold
+    [&+div]:text-xs",e),...t}));Oe.displayName=C.Title.displayName;_e=D.forwardRef(({className:e,...t},a)=>D.createElement(C.Description,{ref:a,className:i("text-sm
+    opacity-90",e),...t}));_e.displayName=C.Description.displayName});function
+    rt(){let{toasts:e}=oe();return
+    React.createElement(it,null,e.map(function({id:t,title:a,description:o,action:m,...I}){return
+    React.createElement(Le,{key:t,...I},React.createElement("div",{className:"grid
+    gap-1"},a&&React.createElement(Oe,null,a),o&&React.createElement(_e,null,o)),m,React.createElement(Be,null))}),React.createElement(ke,null))}var
+    nt=v(()=>{s();be();st()});var
+    L,p,_,H,sa,u,ra,le=v(()=>{s();L=b(r("react"));B();p=L.forwardRef(({className:e,...t},a)=>L.createElement("div",{ref:a,className:i("rounded-lg
+    border bg-card text-card-foreground
+    shadow-sm",e),...t}));p.displayName="Card";_=L.forwardRef(({className:e,...t},a)=>L.createElement("div",{ref:a,className:i("flex
+    flex-col space-y-1.5
+    p-6",e),...t}));_.displayName="CardHeader";H=L.forwardRef(({className:e,...t},a)=>L.createElement("h3",{ref:a,className:i("text-2xl
+    font-semibold leading-none
+    tracking-tight",e),...t}));H.displayName="CardTitle";sa=L.forwardRef(({className:e,...t},a)=>L.createElement("p",{ref:a,className:i("text-sm
+    text-muted-foreground",e),...t}));sa.displayName="CardDescription";u=L.forwardRef(({className:e,...t},a)=>L.createElement("div",{ref:a,className:i("p-6
+    pt-0",e),...t}));u.displayName="CardContent";ra=L.forwardRef(({className:e,...t},a)=>L.createElement("div",{ref:a,className:i("flex
+    items-center p-6 pt-0",e),...t}));ra.displayName="CardFooter"});var
+    we,lt,ct,na,x,ie=v(()=>{s();we=b(r("react")),lt=r("@radix-ui/react-slot"),ct=r("class-variance-authority");B();na=(0,ct.cva)("inline-flex
+    items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm
+    font-medium transition-colors focus-visible:outline-none
+    focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none
+    disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4
+    [&_svg]:shrink-0",{variants:{variant:{default:"bg-primary
+    text-primary-foreground shadow
+    hover:bg-primary/90",destructive:"bg-destructive text-destructive-foreground
+    shadow-sm hover:bg-destructive/90",outline:"border border-input
+    bg-background shadow-sm hover:bg-accent
+    hover:text-accent-foreground",secondary:"bg-secondary
+    text-secondary-foreground shadow-sm
+    hover:bg-secondary/80",ghost:"hover:bg-accent
+    hover:text-accent-foreground",link:"text-primary underline-offset-4
+    hover:underline"},size:{default:"h-9 px-4 py-2",sm:"h-8 rounded-md px-3
+    text-xs",lg:"h-10 rounded-md px-8",icon:"h-9
+    w-9"}},defaultVariants:{variant:"default",size:"default"}}),x=we.forwardRef(({className:e,variant:t,size:a,asChild:o=!1,...m},I)=>we.createElement(o?lt.Slot:"button",{className:i(na({variant:t,size:a,className:e})),ref:I,...m}));x.displayName="Button"});var
+    Y,V,ce,He=v(()=>{s();Y=b(r("react")),V=b(r("@radix-ui/react-slider"));B();ce=Y.forwardRef(({className:e,...t},a)=>Y.createElement(V.Root,{ref:a,className:i("relative
+    flex w-full touch-none select-none
+    items-center",e),...t},Y.createElement(V.Track,{className:"relative h-1.5
+    w-full grow overflow-hidden rounded-full
+    bg-primary/20"},Y.createElement(V.Range,{className:"absolute h-full
+    bg-primary"})),Y.createElement(V.Thumb,{className:"block h-4 w-4
+    rounded-full border border-primary/50 bg-background shadow transition-colors
+    focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring
+    disabled:pointer-events-none
+    disabled:opacity-50"})));ce.displayName=V.Root.displayName});var
+    P,T,mt,dt,la,pt,je,Ue,ca,Ve,ma,ut=v(()=>{"use
+    client";s();P=b(r("react")),T=b(r("@radix-ui/react-dialog"));B();mt=r("@radix-ui/react-icons"),dt=T.Root,la=T.Portal,pt=P.forwardRef(({className:e,...t},a)=>P.createElement(T.Overlay,{ref:a,className:i("fixed
+    inset-0 z-50 bg-black/80  data-[state=open]:animate-in
+    data-[state=closed]:animate-out data-[state=closed]:fade-out-0
+    data-[state=open]:fade-in-0",e),...t}));pt.displayName=T.Overlay.displayName;je=P.forwardRef(({className:e,children:t,...a},o)=>P.createElement(la,null,P.createElement(pt,null),P.createElement(T.Content,{ref:o,className:i("fixed
+    left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%]
+    translate-y-[-50%] gap-4 border bg-background p-6 shadow-lg duration-200
+    data-[state=open]:animate-in data-[state=closed]:animate-out
+    data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0
+    data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95
+    data-[state=closed]:slide-out-to-left-1/2
+    data-[state=closed]:slide-out-to-top-[48%]
+    data-[state=open]:slide-in-from-left-1/2
+    data-[state=open]:slide-in-from-top-[48%]
+    sm:rounded-lg",e),...a},t,P.createElement(T.Close,{className:"absolute
+    right-4 top-4 rounded-sm opacity-70 ring-offset-background
+    transition-opacity hover:opacity-100 focus:outline-none focus:ring-2
+    focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none
+    data-[state=open]:bg-accent
+    data-[state=open]:text-muted-foreground"},P.createElement(mt.Cross2Icon,{className:"h-4
+    w-4"}),P.createElement("span",{className:"sr-only"},"Close")))));je.displayName=T.Content.displayName;Ue=({className:e,...t})=>P.createElement("div",{className:i("flex
+    flex-col space-y-1.5 text-center
+    sm:text-left",e),...t});Ue.displayName="DialogHeader";ca=({className:e,...t})=>P.createElement("div",{className:i("flex
+    flex-col-reverse sm:flex-row sm:justify-end
+    sm:space-x-2",e),...t});ca.displayName="DialogFooter";Ve=P.forwardRef(({className:e,...t},a)=>P.createElement(T.Title,{ref:a,className:i("text-lg
+    font-semibold leading-none
+    tracking-tight",e),...t}));Ve.displayName=T.Title.displayName;ma=P.forwardRef(({className:e,...t},a)=>P.createElement(T.Description,{ref:a,className:i("text-sm
+    text-muted-foreground",e),...t}));ma.displayName=T.Description.displayName});var
+    d,l,$,Ce,Te,me,ft,gt,de,da,q,pa,We=v(()=>{s();d=b(r("react")),l=b(r("@radix-ui/react-select"));B();$=r("@radix-ui/react-icons"),Ce=l.Root,Te=l.Value,me=d.forwardRef(({className:e,children:t,...a},o)=>d.createElement(l.Trigger,{ref:o,className:i("flex
+    h-9 w-full items-center justify-between whitespace-nowrap rounded-md border
+    border-input bg-transparent px-3 py-2 text-sm shadow-sm
+    ring-offset-background data-[placeholder]:text-muted-foreground
+    focus:outline-none focus:ring-1 focus:ring-ring disabled:cursor-not-allowed
+    disabled:opacity-50
+    [&>span]:line-clamp-1",e),...a},t,d.createElement(l.Icon,{asChild:!0},d.createElement($.ChevronDownIcon,{className:"h-4
+    w-4
+    opacity-50"}))));me.displayName=l.Trigger.displayName;ft=d.forwardRef(({className:e,...t},a)=>d.createElement(l.ScrollUpButton,{ref:a,className:i("flex
+    cursor-default items-center justify-center
+    py-1",e),...t},d.createElement($.ChevronUpIcon,{className:"h-4
+    w-4"})));ft.displayName=l.ScrollUpButton.displayName;gt=d.forwardRef(({className:e,...t},a)=>d.createElement(l.ScrollDownButton,{ref:a,className:i("flex
+    cursor-default items-center justify-center
+    py-1",e),...t},d.createElement($.ChevronDownIcon,{className:"h-4
+    w-4"})));gt.displayName=l.ScrollDownButton.displayName;de=d.forwardRef(({className:e,children:t,position:a="popper",...o},m)=>d.createElement(l.Portal,null,d.createElement(l.Content,{ref:m,className:i("relative
+    z-50 max-h-[--radix-select-content-available-height] min-w-[8rem]
+    overflow-y-auto overflow-x-hidden rounded-md border bg-popover
+    text-popover-foreground shadow-md data-[state=open]:animate-in
+    data-[state=closed]:animate-out data-[state=closed]:fade-out-0
+    data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95
+    data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2
+    data-[side=left]:slide-in-from-right-2
+    data-[side=right]:slide-in-from-left-2
+    data-[side=top]:slide-in-from-bottom-2
+    origin-[--radix-select-content-transform-origin]",a==="popper"&&"data-[side=bottom]:translate-y-1
+    data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1
+    data-[side=top]:-translate-y-1",e),position:a,...o},d.createElement(ft,null),d.createElement(l.Viewport,{className:i("p-1",a==="popper"&&"h-[var(--radix-select-trigger-height)]
+    w-full
+    min-w-[var(--radix-select-trigger-width)]")},t),d.createElement(gt,null))));de.displayName=l.Content.displayName;da=d.forwardRef(({className:e,...t},a)=>d.createElement(l.Label,{ref:a,className:i("px-2
+    py-1.5 text-sm
+    font-semibold",e),...t}));da.displayName=l.Label.displayName;q=d.forwardRef(({className:e,children:t,...a},o)=>d.createElement(l.Item,{ref:o,className:i("relative
+    flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-2
+    pr-8 text-sm outline-none focus:bg-accent focus:text-accent-foreground
+    data-[disabled]:pointer-events-none
+    data-[disabled]:opacity-50",e),...a},d.createElement("span",{className:"absolute
+    right-2 flex h-3.5 w-3.5 items-center
+    justify-center"},d.createElement(l.ItemIndicator,null,d.createElement($.CheckIcon,{className:"h-4
+    w-4"}))),d.createElement(l.ItemText,null,t)));q.displayName=l.Item.displayName;pa=d.forwardRef(({className:e,...t},a)=>d.createElement(l.Separator,{ref:a,className:i("-mx-1
+    my-1 h-px
+    bg-muted",e),...t}));pa.displayName=l.Separator.displayName});function
+    vt({isOpen:e,onClose:t,onSave:a}){let[o,m]=(0,S.useState)(null),[I,g]=(0,S.useState)(!1),[A,re]=(0,S.useState)([0]),[z,k]=(0,S.useState)("original"),[G,Q]=(0,S.useState)(!0),ve=(0,S.useRef)(null),J=(0,S.useRef)(null),{toast:Z}=oe(),De=[{value:"original",label:"Original"},{value:"color",label:"Color
+    Enhanced"},{value:"sharp_black",label:"Sharp Black &
+    White"},{value:"ocv_black",label:"OCV Black &
+    White"}],Vt=(0,S.useCallback)(async()=>{try{g(!0);let
+    y=document.createElement("canvas"),w=y.getContext("2d");if(y.width=800,y.height=1e3,w){w.fillStyle="#ffffff",w.fillRect(0,0,y.width,y.height),w.fillStyle="#333333",w.font="20px
+    Arial",w.fillText("Sample Document Content",50,100),w.fillText("This is a
+    scanned document",50,140),w.fillText("Ready for
+    processing...",50,180),w.strokeStyle="#cccccc",w.lineWidth=2,w.strokeRect(20,20,y.width-40,y.height-40);let
+    K=y.toDataURL("image/jpeg",.9);m(K),Q(!1)}Z({title:"Photo
+    captured!",description:"Document captured successfully. You can now edit
+    it."})}catch{Z({title:"Camera Error",description:"Failed to capture photo.
+    Please try
+    again.",variant:"destructive"})}finally{g(!1)}},[Z]),Xe=(0,S.useCallback)(()=>{if(!o||!J.current)return;let
+    y=J.current,w=y.getContext("2d");if(!w)return;let K=new
+    Image;K.onload=()=>{switch(y.width=K.width,y.height=K.height,w.filter=`brightness(${100+A[0]}%)`,z){case"color":w.filter+="
+    saturate(120%) contrast(110%)";break;case"sharp_black":w.filter+="
+    grayscale(100%) contrast(150%)";break;case"ocv_black":w.filter+="
+    grayscale(100%) contrast(200%)
+    brightness(110%)";break;default:break}w.drawImage(K,0,0)},K.src=o},[o,A,z]),Wt=(0,S.useCallback)(()=>{if(!o)return;let
+    y=J.current?.toDataURL("image/jpeg",.9)||o,w={brightness:A[0],colorMode:z,timestamp:new
+    Date().toISOString()};a?.(y,w),Z({title:"Document saved!",description:"Your
+    scanned document has been saved
+    successfully."}),Me()},[o,A,z,a,Z]),Me=(0,S.useCallback)(()=>{m(null),Q(!0),re([0]),k("original"),t()},[t]),Ft=(0,S.useCallback)(()=>{m(null),Q(!0),re([0]),k("original")},[]);return(0,S.useEffect)(()=>{if(o){let
+    y=setTimeout(Xe,100);return()=>clearTimeout(y)}},[o,A,z,Xe]),React.createElement(dt,{open:e,onOpenChange:Me},React.createElement(je,{className:"max-w-full
+    max-h-full m-0 p-0 w-screen
+    h-screen"},React.createElement("div",{className:"flex flex-col
+    h-full"},React.createElement(Ue,{className:"flex-row items-center
+    justify-between p-4 border-b
+    bg-white"},React.createElement(Ve,{className:"flex items-center
+    gap-2"},React.createElement(M.Camera,{className:"w-5 h-5"}),o?"Edit
+    Document":"Scan
+    Document"),React.createElement(x,{variant:"ghost",size:"sm",onClick:Me},React.createElement(M.X,{className:"w-4
+    h-4"}))),React.createElement("div",{className:"flex-1 relative bg-gray-900
+    flex items-center
+    justify-center"},G&&!o?React.createElement("div",{className:"w-full h-full
+    flex items-center
+    justify-center"},React.createElement("div",{className:"text-center
+    text-white"},React.createElement(M.Camera,{className:"w-16 h-16 mx-auto
+    mb-4"}),React.createElement("p",{className:"text-lg mb-2"},"Camera
+    View"),React.createElement("p",{className:"text-sm text-gray-300"},"Position
+    document in frame"))):React.createElement("div",{className:"w-full h-full
+    flex items-center justify-center
+    p-4"},React.createElement("div",{className:"relative max-w-full
+    max-h-full"},React.createElement("img",{src:o||"",alt:"Captured
+    document",className:"max-w-full max-h-full
+    object-contain"}),React.createElement("canvas",{ref:J,className:"absolute
+    inset-0 max-w-full max-h-full
+    object-contain",style:{display:"none"}})))),o?React.createElement("div",{className:"p-4
+    bg-white border-t
+    space-y-4"},React.createElement("div",{className:"space-y-2"},React.createElement("div",{className:"flex
+    items-center justify-between"},React.createElement("div",{className:"flex
+    items-center gap-2"},React.createElement(M.Sun,{className:"w-4
+    h-4"}),React.createElement("span",{className:"text-sm
+    font-medium"},"Brightness")),React.createElement("span",{className:"text-sm
+    text-gray-500"},A[0],"%")),React.createElement(ce,{value:A,onValueChange:re,min:-50,max:50,step:5,className:"w-full"})),React.createElement("div",{className:"space-y-2"},React.createElement("div",{className:"flex
+    items-center gap-2"},React.createElement(M.Palette,{className:"w-4
+    h-4"}),React.createElement("span",{className:"text-sm font-medium"},"Color
+    Mode")),React.createElement(Ce,{value:z,onValueChange:k},React.createElement(me,null,React.createElement(Te,null)),React.createElement(de,null,De.map(y=>React.createElement(q,{key:y.value,value:y.value},y.label))))),React.createElement("div",{className:"flex
+    gap-3
+    pt-2"},React.createElement(x,{variant:"outline",onClick:Ft,className:"flex-1"},React.createElement(M.Undo,{className:"w-4
+    h-4 mr-2"}),"Retake"),React.createElement(x,{onClick:Wt,className:"flex-1
+    bg-blue-600 hover:bg-blue-700"},React.createElement(M.Save,{className:"w-4
+    h-4 mr-2"}),"Save Document"))):React.createElement("div",{className:"p-4
+    bg-white border-t"},React.createElement("div",{className:"flex
+    justify-center"},React.createElement(x,{onClick:Vt,disabled:I,className:"w-16
+    h-16 rounded-full bg-white border-4 border-blue-600
+    hover:bg-gray-50",variant:"outline"},I?React.createElement(M.RefreshCw,{className:"w-6
+    h-6 animate-spin text-blue-600"}):React.createElement("div",{className:"w-12
+    h-12 bg-blue-600 rounded-full"})))))))}var S,M,ht=v(()=>{"use
+    client";s();S=r("react");ie();He();ut();We();be();M=r("lucide-react")});function
+    xt(){let[e,t]=(0,pe.useState)(!1),[a,o]=(0,pe.useState)([]),m=(0,pe.useRef)(null),{toast:I}=oe(),g=()=>{t(!0)},A=()=>{m.current?.click()},re=k=>{let
+    G=k.target.files?.[0];if(G){let Q=new FileReader;Q.onload=ve=>{let
+    J=ve.target?.result,Z={id:Date.now(),name:G.name,imageData:J,timestamp:new
+    Date,settings:{brightness:0,colorMode:"original"}};o(De=>[Z,...De.slice(0,4)]),I({title:"File
+    uploaded!",description:`${G.name} has been added to your
+    documents.`})},Q.readAsDataURL(G)}},z=(k,G)=>{let
+    Q={id:Date.now(),name:`Scan_${new
+    Date().toISOString().split("T")[0]}`,imageData:k,timestamp:new
+    Date,settings:G};o(ve=>[Q,...ve.slice(0,4)])};return
+    React.createElement("div",{className:"space-y-4"},React.createElement(p,{className:"bg-gradient-to-r
+    from-blue-500 to-indigo-600
+    text-white"},React.createElement(_,{className:"pb-4"},React.createElement(H,{className:"flex
+    items-center gap-2
+    text-white"},React.createElement(U.ScanLine,{className:"w-5 h-5"}),"Quick
+    Scan")),React.createElement(u,{className:"space-y-4"},React.createElement("p",{className:"text-blue-100"},"Instantly
+    scan documents with your camera or upload from your
+    device"),React.createElement("div",{className:"grid grid-cols-2
+    gap-3"},React.createElement(x,{onClick:g,className:"bg-white/10
+    hover:bg-white/20 text-white border-white/20 backdrop-blur-sm h-16 flex-col
+    gap-2",variant:"outline"},React.createElement(U.Camera,{className:"w-6
+    h-6"}),React.createElement("span",{className:"text-sm"},"Camera
+    Scan")),React.createElement(x,{onClick:A,className:"bg-white/10
+    hover:bg-white/20 text-white border-white/20 backdrop-blur-sm h-16 flex-col
+    gap-2",variant:"outline"},React.createElement(U.Upload,{className:"w-6
+    h-6"}),React.createElement("span",{className:"text-sm"},"Upload
+    File"))))),React.createElement("div",{className:"grid grid-cols-2
+    gap-4"},React.createElement(p,null,React.createElement(u,{className:"p-4
+    text-center"},React.createElement("div",{className:"w-12 h-12 bg-green-100
+    rounded-full flex items-center justify-center mx-auto
+    mb-3"},React.createElement(U.Zap,{className:"w-6 h-6
+    text-green-600"})),React.createElement("h3",{className:"font-medium
+    text-gray-900 mb-1"},"Auto
+    Enhance"),React.createElement("p",{className:"text-sm
+    text-gray-500"},"Automatic brightness and contrast
+    adjustment"))),React.createElement(p,null,React.createElement(u,{className:"p-4
+    text-center"},React.createElement("div",{className:"w-12 h-12 bg-purple-100
+    rounded-full flex items-center justify-center mx-auto
+    mb-3"},React.createElement(U.Image,{className:"w-6 h-6
+    text-purple-600"})),React.createElement("h3",{className:"font-medium
+    text-gray-900
+    mb-1"},"Multi-Format"),React.createElement("p",{className:"text-sm
+    text-gray-500"},"Export as PDF, DOCX, XLSX, JPG,
+    PNG")))),React.createElement(p,null,React.createElement(_,{className:"pb-4"},React.createElement(H,{className:"text-lg"},"Recent
+    Scans")),React.createElement(u,null,a.length===0?React.createElement("div",{className:"text-center
+    py-8 text-gray-500"},React.createElement(U.ScanLine,{className:"w-12 h-12
+    mx-auto mb-4
+    text-gray-300"}),React.createElement("p",{className:"text-sm"},"No recent
+    scans"),React.createElement("p",{className:"text-xs text-gray-400
+    mt-1"},"Start scanning to see your documents
+    here")):React.createElement("div",{className:"space-y-3"},a.map(k=>React.createElement("div",{key:k.id,className:"flex
+    items-center space-x-3 p-3 bg-gray-50
+    rounded-lg"},React.createElement("div",{className:"w-12 h-12 rounded-lg
+    overflow-hidden"},React.createElement("img",{src:k.imageData,alt:k.name,className:"w-full
+    h-full object-cover"})),React.createElement("div",{className:"flex-1
+    min-w-0"},React.createElement("h4",{className:"font-medium text-gray-900
+    truncate"},k.name),React.createElement("div",{className:"flex items-center
+    space-x-2 mt-1"},React.createElement("span",{className:"text-xs
+    text-gray-500"},k.timestamp.toLocaleTimeString()),React.createElement(O,{variant:"secondary",className:"text-xs"},k.settings.colorMode)))))))),React.createElement(vt,{isOpen:e,onClose:()=>t(!1),onSave:z}),React.createElement("input",{ref:m,type:"file",accept:"image/*",onChange:re,className:"hidden"}))}var
+    pe,U,Nt=v(()=>{"use
+    client";s();pe=r("react");le();ie();ae();be();ht();U=r("lucide-react")});var
+    Re,Fe,yt=v(()=>{s();Re=b(r("react"));B();Fe=Re.forwardRef(({className:e,type:t,...a},o)=>Re.createElement("input",{type:t,className:i("flex
+    h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-base
+    shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm
+    file:font-medium file:text-foreground placeholder:text-muted-foreground
+    focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring
+    disabled:cursor-not-allowed disabled:opacity-50
+    md:text-sm",e),ref:o,...a}));Fe.displayName="Input"});var
+    Po,bt,So,Do,Mo,Eo,wt,ze=v(()=>{s();Po=n.useData,bt=n.useLoadAction,So=n.useMutateAction,Do=n.triggerEvent,Mo=n.ActionSettings,Eo=n.ActionConfig,wt=n.action});function
+    ua(){return wt("loadDocuments","SQL",{})}var
+    Ct,Tt=v(()=>{s();ze();Ct=ua});var
+    f,c,se,Rt,Pt,fa,ga,Ge,ue,va,ha,xa,Na,ya,St=v(()=>{s();f=b(r("react")),c=b(r("@radix-ui/react-dropdown-menu"));B();se=r("@radix-ui/react-icons"),Rt=c.Root,Pt=c.Trigger,fa=f.forwardRef(({className:e,inset:t,children:a,...o},m)=>f.createElement(c.SubTrigger,{ref:m,className:i("flex
+    cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm
+    outline-none focus:bg-accent data-[state=open]:bg-accent
+    [&_svg]:pointer-events-none [&_svg]:size-4
+    [&_svg]:shrink-0",t&&"pl-8",e),...o},a,f.createElement(se.ChevronRightIcon,{className:"ml-auto"})));fa.displayName=c.SubTrigger.displayName;ga=f.forwardRef(({className:e,...t},a)=>f.createElement(c.SubContent,{ref:a,className:i("z-50
+    min-w-[8rem] overflow-hidden rounded-md border bg-popover p-1
+    text-popover-foreground shadow-lg data-[state=open]:animate-in
+    data-[state=closed]:animate-out data-[state=closed]:fade-out-0
+    data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95
+    data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2
+    data-[side=left]:slide-in-from-right-2
+    data-[side=right]:slide-in-from-left-2
+    data-[side=top]:slide-in-from-bottom-2
+    origin-[--radix-dropdown-menu-content-transform-origin]",e),...t}));ga.displayName=c.SubContent.displayName;Ge=f.forwardRef(({className:e,sideOffset:t=4,...a},o)=>f.createElement(c.Portal,null,f.createElement(c.Content,{ref:o,sideOffset:t,className:i("z-50
+    max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[8rem]
+    overflow-y-auto overflow-x-hidden rounded-md border bg-popover p-1
+    text-popover-foreground shadow-md","data-[state=open]:animate-in
+    data-[state=closed]:animate-out data-[state=closed]:fade-out-0
+    data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95
+    data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2
+    data-[side=left]:slide-in-from-right-2
+    data-[side=right]:slide-in-from-left-2
+    data-[side=top]:slide-in-from-bottom-2
+    origin-[--radix-dropdown-menu-content-transform-origin]",e),...a})));Ge.displayName=c.Content.displayName;ue=f.forwardRef(({className:e,inset:t,...a},o)=>f.createElement(c.Item,{ref:o,className:i("relative
+    flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5
+    text-sm outline-none transition-colors focus:bg-accent
+    focus:text-accent-foreground data-[disabled]:pointer-events-none
+    data-[disabled]:opacity-50 [&>svg]:size-4
+    [&>svg]:shrink-0",t&&"pl-8",e),...a}));ue.displayName=c.Item.displayName;va=f.forwardRef(({className:e,children:t,checked:a,...o},m)=>f.createElement(c.CheckboxItem,{ref:m,className:i("relative
+    flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2
+    text-sm outline-none transition-colors focus:bg-accent
+    focus:text-accent-foreground data-[disabled]:pointer-events-none
+    data-[disabled]:opacity-50",e),checked:a,...o},f.createElement("span",{className:"absolute
+    left-2 flex h-3.5 w-3.5 items-center
+    justify-center"},f.createElement(c.ItemIndicator,null,f.createElement(se.CheckIcon,{className:"h-4
+    w-4"}))),t));va.displayName=c.CheckboxItem.displayName;ha=f.forwardRef(({className:e,children:t,...a},o)=>f.createElement(c.RadioItem,{ref:o,className:i("relative
+    flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2
+    text-sm outline-none transition-colors focus:bg-accent
+    focus:text-accent-foreground data-[disabled]:pointer-events-none
+    data-[disabled]:opacity-50",e),...a},f.createElement("span",{className:"absolute
+    left-2 flex h-3.5 w-3.5 items-center
+    justify-center"},f.createElement(c.ItemIndicator,null,f.createElement(se.DotFilledIcon,{className:"h-2
+    w-2
+    fill-current"}))),t));ha.displayName=c.RadioItem.displayName;xa=f.forwardRef(({className:e,inset:t,...a},o)=>f.createElement(c.Label,{ref:o,className:i("px-2
+    py-1.5 text-sm
+    font-semibold",t&&"pl-8",e),...a}));xa.displayName=c.Label.displayName;Na=f.forwardRef(({className:e,...t},a)=>f.createElement(c.Separator,{ref:a,className:i("-mx-1
+    my-1 h-px
+    bg-muted",e),...t}));Na.displayName=c.Separator.displayName;ya=({className:e,...t})=>f.createElement("span",{className:i("ml-auto
+    text-xs tracking-widest
+    opacity-60",e),...t});ya.displayName="DropdownMenuShortcut"});function
+    Mt(){let[e,t,a]=bt(Ct,[]),[o,m]=(0,Dt.useState)(""),I=e?.filter(g=>g.title.toLowerCase().includes(o.toLowerCase()))||[];return
+    React.createElement("div",{className:"space-y-4"},React.createElement(p,null,React.createElement(u,{className:"p-4"},React.createElement("div",{className:"flex
+    gap-3"},React.createElement("div",{className:"relative
+    flex-1"},React.createElement(R.Search,{className:"w-4 h-4 absolute left-3
+    top-3 text-gray-400"}),React.createElement(Fe,{placeholder:"Search
+    documents...",value:o,onChange:g=>m(g.target.value),className:"pl-10"})),React.createElement(x,{variant:"outline",size:"sm",className:"px-3"},React.createElement(R.Filter,{className:"w-4
+    h-4"}))))),React.createElement("div",{className:"grid grid-cols-3
+    gap-3"},React.createElement(p,null,React.createElement(u,{className:"p-4
+    text-center"},React.createElement("div",{className:"text-2xl font-bold
+    text-blue-600"},e?.length||0),React.createElement("div",{className:"text-sm
+    text-gray-500"},"Total
+    Docs"))),React.createElement(p,null,React.createElement(u,{className:"p-4
+    text-center"},React.createElement("div",{className:"text-2xl font-bold
+    text-green-600"},e?.reduce((g,A)=>g+(A.total_pages||1),0)||0),React.createElement("div",{className:"text-sm
+    text-gray-500"},"Total
+    Pages"))),React.createElement(p,null,React.createElement(u,{className:"p-4
+    text-center"},React.createElement("div",{className:"text-2xl font-bold
+    text-purple-600"},Math.round((e?.reduce((g,A)=>g+(A.file_size||0),0)||0)/1024/1024*100)/100),React.createElement("div",{className:"text-sm
+    text-gray-500"},"MB
+    Used")))),React.createElement("div",{className:"space-y-3"},t?React.createElement(p,null,React.createElement(u,{className:"p-6
+    text-center"},React.createElement("div",{className:"animate-pulse"},"Loading
+    documents..."))):I.length===0?React.createElement(p,null,React.createElement(u,{className:"p-8
+    text-center"},React.createElement(R.FileText,{className:"w-16 h-16 mx-auto
+    mb-4 text-gray-300"}),React.createElement("h3",{className:"text-lg
+    font-medium text-gray-900 mb-2"},"No documents
+    found"),React.createElement("p",{className:"text-gray-500 mb-4"},o?"Try
+    adjusting your search":"Start scanning to create your first
+    document"),React.createElement(x,{className:"bg-blue-600
+    hover:bg-blue-700"},React.createElement(R.FileText,{className:"w-4 h-4
+    mr-2"}),"Scan
+    Document"))):I.map(g=>React.createElement(p,{key:g.id,className:"hover:shadow-md
+    transition-shadow"},React.createElement(u,{className:"p-4"},React.createElement("div",{className:"flex
+    items-center justify-between"},React.createElement("div",{className:"flex
+    items-center space-x-3"},React.createElement("div",{className:"w-12 h-12
+    bg-blue-100 rounded-lg flex items-center
+    justify-center"},React.createElement(R.FileText,{className:"w-6 h-6
+    text-blue-600"})),React.createElement("div",{className:"flex-1
+    min-w-0"},React.createElement("h3",{className:"font-medium text-gray-900
+    truncate"},g.title),React.createElement("div",{className:"flex items-center
+    space-x-4 mt-1"},React.createElement("span",{className:"text-sm
+    text-gray-500 flex items-center
+    gap-1"},React.createElement(R.Calendar,{className:"w-3 h-3"}),new
+    Date(g.created_at).toLocaleDateString()),React.createElement(O,{variant:"secondary",className:"text-xs"},g.total_pages,"
+    page",g.total_pages!==1?"s":""),React.createElement(O,{variant:"outline",className:"text-xs"},g.file_type.toUpperCase())))),React.createElement(Rt,null,React.createElement(Pt,{asChild:!0},React.createElement(x,{variant:"ghost",size:"sm",className:"h-8
+    w-8 p-0"},React.createElement(R.MoreVertical,{className:"h-4
+    w-4"}))),React.createElement(Ge,{align:"end"},React.createElement(ue,null,React.createElement(R.Download,{className:"w-4
+    h-4
+    mr-2"}),"Download"),React.createElement(ue,null,React.createElement(R.Share,{className:"w-4
+    h-4
+    mr-2"}),"Share"),React.createElement(ue,{className:"text-red-600"},React.createElement(R.Trash2,{className:"w-4
+    h-4 mr-2"}),"Delete")))))))))}var Dt,R,Et=v(()=>{"use
+    client";s();Dt=r("react");le();ie();yt();ae();ze();Tt();R=r("lucide-react");St()});var
+    fe,ge,W,It=v(()=>{"use
+    client";s();fe=b(r("react")),ge=b(r("@radix-ui/react-switch"));B();W=fe.forwardRef(({className:e,...t},a)=>fe.createElement(ge.Root,{className:i("peer
+    inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full
+    border-2 border-transparent shadow-sm transition-colors
+    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
+    focus-visible:ring-offset-2 focus-visible:ring-offset-background
+    disabled:cursor-not-allowed disabled:opacity-50
+    data-[state=checked]:bg-primary
+    data-[state=unchecked]:bg-input",e),...t,ref:a},fe.createElement(ge.Thumb,{className:i("pointer-events-none
+    block h-4 w-4 rounded-full bg-background shadow-lg ring-0
+    transition-transform data-[state=checked]:translate-x-4
+    data-[state=unchecked]:translate-x-0")})));W.displayName=ge.Root.displayName});function
+    kt(){let[e,t]=(0,At.useState)({autoEnhance:!0,saveOriginal:!0,notifications:!0,defaultFormat:"pdf",imageQuality:[85],autoUploadCloud:!1,darkMode:!1,cameraPermission:!0,storagePermission:!0}),a=(o,m)=>{t(I=>({...I,[o]:m}))};return
+    React.createElement("div",{className:"space-y-4"},React.createElement(p,{className:"bg-gradient-to-r
+    from-amber-400 to-orange-500
+    text-white"},React.createElement(u,{className:"p-4"},React.createElement("div",{className:"flex
+    items-center justify-between"},React.createElement("div",{className:"flex
+    items-center space-x-3"},React.createElement(E.Crown,{className:"w-6
+    h-6"}),React.createElement("div",null,React.createElement("h3",{className:"font-semibold"},"Premium
+    Plan"),React.createElement("p",{className:"text-sm
+    text-amber-100"},"Unlimited scans &
+    features"))),React.createElement(O,{variant:"secondary",className:"bg-white/20
+    text-white
+    border-white/20"},"Active")))),React.createElement(p,null,React.createElement(_,null,React.createElement(H,{className:"flex
+    items-center gap-2 text-lg"},React.createElement(E.Camera,{className:"w-5
+    h-5"}),"Scan
+    Settings")),React.createElement(u,{className:"space-y-4"},React.createElement("div",{className:"flex
+    items-center
+    justify-between"},React.createElement("div",null,React.createElement("h4",{className:"font-medium"},"Auto
+    Enhancement"),React.createElement("p",{className:"text-sm
+    text-gray-500"},"Automatically adjust brightness and
+    contrast")),React.createElement(W,{checked:e.autoEnhance,onCheckedChange:o=>a("autoEnhance",o)})),React.createElement("div",{className:"flex
+    items-center
+    justify-between"},React.createElement("div",null,React.createElement("h4",{className:"font-medium"},"Save
+    Original"),React.createElement("p",{className:"text-sm text-gray-500"},"Keep
+    original image alongside processed
+    version")),React.createElement(W,{checked:e.saveOriginal,onCheckedChange:o=>a("saveOriginal",o)})),React.createElement("div",{className:"space-y-2"},React.createElement("div",{className:"flex
+    items-center
+    justify-between"},React.createElement("h4",{className:"font-medium"},"Default
+    Export
+    Format")),React.createElement(Ce,{value:e.defaultFormat,onValueChange:o=>a("defaultFormat",o)},React.createElement(me,null,React.createElement(Te,null)),React.createElement(de,null,React.createElement(q,{value:"pdf"},"PDF"),React.createElement(q,{value:"jpg"},"JPG"),React.createElement(q,{value:"png"},"PNG"),React.createElement(q,{value:"docx"},"DOCX")))),React.createElement("div",{className:"space-y-3"},React.createElement("div",{className:"flex
+    items-center
+    justify-between"},React.createElement("h4",{className:"font-medium"},"Image
+    Quality"),React.createElement("span",{className:"text-sm
+    text-gray-500"},e.imageQuality[0],"%")),React.createElement(ce,{value:e.imageQuality,onValueChange:o=>a("imageQuality",o),max:100,min:50,step:5,className:"w-full"})))),React.createElement(p,null,React.createElement(_,null,React.createElement(H,{className:"flex
+    items-center gap-2 text-lg"},React.createElement(E.Download,{className:"w-5
+    h-5"}),"Cloud &
+    Sync")),React.createElement(u,{className:"space-y-4"},React.createElement("div",{className:"flex
+    items-center
+    justify-between"},React.createElement("div",null,React.createElement("h4",{className:"font-medium"},"Auto
+    Upload to Cloud"),React.createElement("p",{className:"text-sm
+    text-gray-500"},"Automatically backup scans to cloud
+    storage")),React.createElement(W,{checked:e.autoUploadCloud,onCheckedChange:o=>a("autoUploadCloud",o)})),React.createElement(x,{variant:"outline",className:"w-full"},React.createElement(E.Download,{className:"w-4
+    h-4 mr-2"}),"Connect Cloud
+    Storage"))),React.createElement(p,null,React.createElement(_,null,React.createElement(H,{className:"flex
+    items-center gap-2 text-lg"},React.createElement(E.Shield,{className:"w-5
+    h-5"}),"Permissions")),React.createElement(u,{className:"space-y-4"},React.createElement("div",{className:"flex
+    items-center justify-between"},React.createElement("div",{className:"flex
+    items-center space-x-3"},React.createElement("div",{className:"w-10 h-10
+    bg-blue-100 rounded-full flex items-center
+    justify-center"},React.createElement(E.Camera,{className:"w-5 h-5
+    text-blue-600"})),React.createElement("div",null,React.createElement("h4",{className:"font-medium"},"Camera
+    Access"),React.createElement("p",{className:"text-sm
+    text-gray-500"},"Required for document
+    scanning"))),React.createElement("div",{className:"flex items-center
+    space-x-2"},React.createElement(W,{checked:e.cameraPermission,onCheckedChange:o=>a("cameraPermission",o)}),React.createElement(O,{variant:"secondary",className:"bg-green-100
+    text-green-800"},"Enabled"))),React.createElement("div",{className:"flex
+    items-center justify-between"},React.createElement("div",{className:"flex
+    items-center space-x-3"},React.createElement("div",{className:"w-10 h-10
+    bg-purple-100 rounded-full flex items-center
+    justify-center"},React.createElement(E.HardDrive,{className:"w-5 h-5
+    text-purple-600"})),React.createElement("div",null,React.createElement("h4",{className:"font-medium"},"Storage
+    Access"),React.createElement("p",{className:"text-sm text-gray-500"},"Save
+    and retrieve documents
+    locally"))),React.createElement("div",{className:"flex items-center
+    space-x-2"},React.createElement(W,{checked:e.storagePermission,onCheckedChange:o=>a("storagePermission",o)}),React.createElement(O,{variant:"secondary",className:"bg-green-100
+    text-green-800"},"Enabled"))))),React.createElement(p,null,React.createElement(_,null,React.createElement(H,{className:"flex
+    items-center gap-2 text-lg"},React.createElement(E.Settings,{className:"w-5
+    h-5"}),"App
+    Preferences")),React.createElement(u,{className:"space-y-4"},React.createElement("div",{className:"flex
+    items-center
+    justify-between"},React.createElement("div",null,React.createElement("h4",{className:"font-medium"},"Push
+    Notifications"),React.createElement("p",{className:"text-sm
+    text-gray-500"},"Get notified about scan
+    completions")),React.createElement(W,{checked:e.notifications,onCheckedChange:o=>a("notifications",o)})),React.createElement("div",{className:"flex
+    items-center
+    justify-between"},React.createElement("div",null,React.createElement("h4",{className:"font-medium"},"Dark
+    Mode"),React.createElement("p",{className:"text-sm text-gray-500"},"Use dark
+    theme throughout the
+    app")),React.createElement(W,{checked:e.darkMode,onCheckedChange:o=>a("darkMode",o)})))),React.createElement(x,{className:"w-full
+    bg-blue-600
+    hover:bg-blue-700"},React.createElement(E.Settings,{className:"w-4 h-4
+    mr-2"}),"Save Settings"))}var At,E,Lt=v(()=>{"use
+    client";s();At=r("react");le();ie();It();We();He();ae();E=r("lucide-react")});var
+    Pe,Qe,Se,Bt=v(()=>{"use
+    client";s();Pe=b(r("react")),Qe=b(r("@radix-ui/react-separator"));B();Se=Pe.forwardRef(({className:e,orientation:t="horizontal",decorative:a=!0,...o},m)=>Pe.createElement(Qe.Root,{ref:m,decorative:a,orientation:t,className:i("shrink-0
+    bg-border",t==="horizontal"?"h-[1px] w-full":"h-full
+    w-[1px]",e),...o}));Se.displayName=Qe.Root.displayName});function
+    Ot(){return
+    React.createElement("div",{className:"space-y-4"},React.createElement(p,null,React.createElement(u,{className:"p-6
+    text-center"},React.createElement("div",{className:"w-16 h-16
+    bg-gradient-to-br from-blue-600 to-indigo-600 rounded-2xl flex items-center
+    justify-center mx-auto mb-4"},React.createElement(N.FileText,{className:"w-8
+    h-8 text-white"})),React.createElement("h2",{className:"text-2xl font-bold
+    text-gray-900 mb-2"},"Scan AnyDoc
+    Pro"),React.createElement("p",{className:"text-gray-500 mb-4"},"Professional
+    Document
+    Scanner"),React.createElement(O,{variant:"secondary",className:"bg-green-100
+    text-green-800"},"Version
+    2.1.0"))),React.createElement(p,null,React.createElement(_,null,React.createElement(H,{className:"text-lg"},"Key
+    Features")),React.createElement(u,{className:"space-y-3"},React.createElement("div",{className:"flex
+    items-center space-x-3"},React.createElement("div",{className:"w-8 h-8
+    bg-blue-100 rounded-full flex items-center
+    justify-center"},React.createElement(N.FileText,{className:"w-4 h-4
+    text-blue-600"})),React.createElement("div",null,React.createElement("h4",{className:"font-medium"},"Advanced
+    Scanning"),React.createElement("p",{className:"text-sm
+    text-gray-500"},"AI-powered document detection and
+    enhancement"))),React.createElement("div",{className:"flex items-center
+    space-x-3"},React.createElement("div",{className:"w-8 h-8 bg-green-100
+    rounded-full flex items-center
+    justify-center"},React.createElement(N.Shield,{className:"w-4 h-4
+    text-green-600"})),React.createElement("div",null,React.createElement("h4",{className:"font-medium"},"Digital
+    Signatures"),React.createElement("p",{className:"text-sm
+    text-gray-500"},"Create and apply secure digital
+    signatures"))),React.createElement("div",{className:"flex items-center
+    space-x-3"},React.createElement("div",{className:"w-8 h-8 bg-purple-100
+    rounded-full flex items-center
+    justify-center"},React.createElement(N.Globe,{className:"w-4 h-4
+    text-purple-600"})),React.createElement("div",null,React.createElement("h4",{className:"font-medium"},"Multi-format
+    Export"),React.createElement("p",{className:"text-sm text-gray-500"},"Export
+    to PDF, DOCX, XLSX, and image
+    formats"))),React.createElement("div",{className:"flex items-center
+    space-x-3"},React.createElement("div",{className:"w-8 h-8 bg-amber-100
+    rounded-full flex items-center
+    justify-center"},React.createElement(N.Users,{className:"w-4 h-4
+    text-amber-600"})),React.createElement("div",null,React.createElement("h4",{className:"font-medium"},"Easy
+    Sharing"),React.createElement("p",{className:"text-sm text-gray-500"},"Share
+    via email, social media, or cloud
+    storage"))))),React.createElement("div",{className:"grid grid-cols-2
+    gap-4"},React.createElement(p,null,React.createElement(u,{className:"p-4
+    text-center"},React.createElement("div",{className:"text-2xl font-bold
+    text-blue-600 mb-1"},"1M+"),React.createElement("div",{className:"text-sm
+    text-gray-500"},"Downloads"))),React.createElement(p,null,React.createElement(u,{className:"p-4
+    text-center"},React.createElement("div",{className:"flex items-center
+    justify-center gap-1 mb-1"},React.createElement("span",{className:"text-2xl
+    font-bold text-amber-500"},"4.8"),React.createElement(N.Star,{className:"w-5
+    h-5 text-amber-400
+    fill-current"})),React.createElement("div",{className:"text-sm
+    text-gray-500"},"App
+    Rating")))),React.createElement(p,null,React.createElement(_,null,React.createElement(H,{className:"text-lg"},"Support
+    &
+    Feedback")),React.createElement(u,{className:"space-y-3"},React.createElement(x,{variant:"outline",className:"w-full
+    justify-start"},React.createElement(N.Star,{className:"w-4 h-4 mr-3"}),"Rate
+    App",React.createElement(N.ExternalLink,{className:"w-4 h-4
+    ml-auto"})),React.createElement(x,{variant:"outline",className:"w-full
+    justify-start"},React.createElement(N.Heart,{className:"w-4 h-4
+    mr-3"}),"Share with
+    Friends",React.createElement(N.ExternalLink,{className:"w-4 h-4
+    ml-auto"})),React.createElement(x,{variant:"outline",className:"w-full
+    justify-start"},React.createElement(N.Mail,{className:"w-4 h-4
+    mr-3"}),"Contact Support",React.createElement(N.ExternalLink,{className:"w-4
+    h-4
+    ml-auto"})))),React.createElement(p,null,React.createElement(_,null,React.createElement(H,{className:"text-lg"},"Legal")),React.createElement(u,{className:"space-y-3"},React.createElement(x,{variant:"ghost",className:"w-full
+    justify-start p-0
+    h-auto"},React.createElement("div",{className:"text-left"},React.createElement("h4",{className:"font-medium"},"Terms
+    of Service"),React.createElement("p",{className:"text-sm
+    text-gray-500"},"Last updated: March
+    2024")),React.createElement(N.ExternalLink,{className:"w-4 h-4
+    ml-auto"})),React.createElement(Se,null),React.createElement(x,{variant:"ghost",className:"w-full
+    justify-start p-0
+    h-auto"},React.createElement("div",{className:"text-left"},React.createElement("h4",{className:"font-medium"},"Privacy
+    Policy"),React.createElement("p",{className:"text-sm text-gray-500"},"Learn
+    how we protect your
+    data")),React.createElement(N.ExternalLink,{className:"w-4 h-4
+    ml-auto"})),React.createElement(Se,null),React.createElement(x,{variant:"ghost",className:"w-full
+    justify-start p-0
+    h-auto"},React.createElement("div",{className:"text-left"},React.createElement("h4",{className:"font-medium"},"Open
+    Source Licenses"),React.createElement("p",{className:"text-sm
+    text-gray-500"},"Third-party software
+    acknowledgments")),React.createElement(N.ExternalLink,{className:"w-4 h-4
+    ml-auto"})))),React.createElement("div",{className:"text-center py-4 text-sm
+    text-gray-500"},React.createElement("p",null,"Made with \u2764\uFE0F for
+    document scanning"),React.createElement("p",{className:"mt-1"},"\xA9 2024
+    Scan AnyDoc Pro. All rights reserved.")))}var N,_t=v(()=>{"use
+    client";s();le();ie();Bt();ae();N=r("lucide-react")});var
+    jt={};Zt(jt,{default:()=>wa});function
+    ba(){let[e,t]=(0,Ht.useState)("scan");return
+    React.createElement("div",{className:"min-h-screen bg-gradient-to-br
+    from-blue-50 to-indigo-100"},React.createElement("div",{className:"bg-white
+    shadow-sm border-b"},React.createElement("div",{className:"px-4
+    py-4"},React.createElement("div",{className:"flex items-center
+    justify-between"},React.createElement("div",{className:"flex items-center
+    space-x-3"},React.createElement("div",{className:"w-10 h-10
+    bg-gradient-to-br from-blue-600 to-indigo-600 rounded-xl flex items-center
+    justify-center"},React.createElement(F.FileText,{className:"w-6 h-6
+    text-white"})),React.createElement("div",null,React.createElement("h1",{className:"text-xl
+    font-bold text-gray-900"},"Scan AnyDoc
+    Pro"),React.createElement("p",{className:"text-sm
+    text-gray-500"},"Professional Document
+    Scanner"))),React.createElement(O,{variant:"secondary",className:"bg-gradient-to-r
+    from-amber-100 to-orange-100
+    text-amber-800"},"Premium")))),React.createElement("div",{className:"p-4"},React.createElement(Ye,{value:e,onValueChange:t,className:"w-full"},React.createElement(Ee,{className:"grid
+    w-full grid-cols-4 bg-white
+    shadow-sm"},React.createElement(ee,{value:"scan",className:"flex-col gap-1
+    py-3"},React.createElement(F.Camera,{className:"w-4
+    h-4"}),React.createElement("span",{className:"text-xs"},"Scan")),React.createElement(ee,{value:"documents",className:"flex-col
+    gap-1 py-3"},React.createElement(F.FileText,{className:"w-4
+    h-4"}),React.createElement("span",{className:"text-xs"},"Documents")),React.createElement(ee,{value:"settings",className:"flex-col
+    gap-1 py-3"},React.createElement(F.Settings,{className:"w-4
+    h-4"}),React.createElement("span",{className:"text-xs"},"Settings")),React.createElement(ee,{value:"about",className:"flex-col
+    gap-1 py-3"},React.createElement(F.Info,{className:"w-4
+    h-4"}),React.createElement("span",{className:"text-xs"},"About"))),React.createElement(te,{value:"scan",className:"mt-4"},React.createElement(xt,null)),React.createElement(te,{value:"documents",className:"mt-4"},React.createElement(Mt,null)),React.createElement(te,{value:"settings",className:"mt-4"},React.createElement(kt,null)),React.createElement(te,{value:"about",className:"mt-4"},React.createElement(Ot,null)))),React.createElement(rt,null))}var
+    Ht,F,wa,Ut=v(()=>{"use
+    client";s();Ht=r("react");$e();ae();nt();Nt();Et();Lt();_t();F=r("lucide-react");wa=ba});s();function
+    Ca(){let e=r("react"),t=(Ut(),Kt(jt)).default;window.React=e;let
+    a=r("react-dom/client").createRoot,o=a(n.container.querySelector(".root"));class
+    m extends e.Component{state={hasError:!1};static
+    getDerivedStateFromError(g){return{hasError:!0}}componentDidCatch(g,A){n.handleError(g,g?.name==="ModuleLoadingError")}render(){return
+    this.state.hasError?e.createElement("div",{class:"module-error"},"Something
+    went
+    wrong."):this.props.children}}o.render(e.createElement(m,null,e.createElement(t,null)))}Zone.current.fork({name:"angular-bootstrap",onHandleError(e,t,a,o){return
+    n.handleError(o,o?.name==="ModuleLoadingError"),n.onModulesLoaded(),!1}}).runGuarded(()=>{loadModulesSequentially(window["UIB_MODULES_TO_LOAD_UIB_PROD_BUILD_COMPONENT_ID_MOCK.id"]).then(()=>{delete
+    window["UIB_MODULES_TO_LOAD_UIB_PROD_BUILD_COMPONENT_ID_MOCK.id"],n.onModulesLoaded(),Ca()})});})();
+
+
+    //# sourceURL=UIB_script_UIB_PROD_BUILD_COMPONENT_ID_MOCK.id.js</script>
+actions: {}
+slots:
+  - id: moduleContainerSlot
+    name: content
+    children: []

@@ -1,0 +1,19 @@
+metadata:
+  favicon: ''
+  title: New module
+  description: ''
+  breakpoints: []
+  rendererCachingEnabled: true
+  skipDepsComparisonInCompilerCache: false
+  vibeAppConnectedDatasources:
+    - '[Sample] Custom App_pFn7qiaHTK'
+  chatId: '65961'
+appSettings:
+  properties:
+    defaultData: '{}'
+  actions: {}
+  gridVersion: 2
+  density: compact
+  hideRenderCachingSettings: false
+internalType: vibe_project
+id: Kv733nBTXl
